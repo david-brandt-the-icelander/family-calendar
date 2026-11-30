@@ -6,6 +6,14 @@
     {
       "path": "wrangler.jsonc",
       "symbol": "routes"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "symbol": "services"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "symbol": "d1_databases"
     }
   ],
   "nodes": [
@@ -20,7 +28,7 @@
       "id": "admin-browser",
       "name": "Household admin's browser",
       "kind": "client",
-      "description": "The same app, used to invite, rename and remove people.",
+      "description": "The same app, used also to rename the household, invite people and remove them.",
       "actor": ".#actor/household-admin"
     },
     {
@@ -38,13 +46,13 @@
     {
       "id": "accounts",
       "name": "accounts Worker (icelander.net)",
-      "kind": "process",
+      "kind": "external-service",
       "description": "The login service; reached by a service binding, never from the internet."
     },
     {
       "id": "faf",
       "name": "friends-and-family Worker",
-      "kind": "process",
+      "kind": "external-service",
       "description": "The family's people and dates; reached by a service binding for dates, and by the browser for its own pages."
     }
   ],

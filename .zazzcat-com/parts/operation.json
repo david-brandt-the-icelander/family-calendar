@@ -1,0 +1,758 @@
+{
+  "kind": "operation",
+  "title": "Family calendar operations",
+  "description": "The Worker's routes under /apps/z-calendar: its JSON API, invite links and the old addresses. The sign-in routes (/auth/sign-in, /callback, /sign-out, /me) are the vendored library's and are not listed.",
+  "sources": [
+    {
+      "path": "src/index.js",
+      "symbol": "route"
+    }
+  ],
+  "evidenceStatus": "source-verified",
+  "entities": [
+    {
+      "id": "me",
+      "name": "Who am I",
+      "description": "The signed-in user and the households they belong to.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "createHouseholdFor"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "touchMember"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/index.js",
+        "symbol": "route"
+      },
+      "action": "query",
+      "transport": "GET /apps/z-calendar/api/me",
+      "authorization": "Signed in through the login service; otherwise 401 `unauthenticated`.",
+      "result": "200 `{ user: { id, name, picture, email }, households: [{ id, name, role }] }`, oldest household first.",
+      "failures": [
+        "401 `unauthenticated` when not signed in."
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "Like every API call, the first one somebody makes creates a household of one with them as its admin (`createHouseholdFor`) and refreshes their name and picture (`touchMember`); the client calls this first."
+    },
+    {
+      "id": "get-household",
+      "name": "Read the household",
+      "description": "The household and its signed-in members.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "members"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/households.js",
+        "symbol": "members"
+      },
+      "action": "query",
+      "transport": "GET /apps/z-calendar/api/household",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's).",
+      "result": "200 `{ household: { id, name, role }, members: [{ id, name, picture, role }] }`.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "rename-household",
+      "name": "Rename the household",
+      "description": "Changes the household's name.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "renameHousehold"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/households.js",
+        "symbol": "renameHousehold"
+      },
+      "action": "command",
+      "transport": "PATCH /apps/z-calendar/api/household",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). Admins only.",
+      "result": "200 `{ ok: true }`; the name is trimmed to 80 characters.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "403 `forbidden` for a member who is not an admin.",
+        "400 `name_required` for an empty name."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "list-invites",
+      "name": "List open invites",
+      "description": "The household's invite links that have not expired.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "listInvites"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/households.js",
+        "symbol": "listInvites"
+      },
+      "action": "query",
+      "transport": "GET /apps/z-calendar/api/household/invites",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). Admins only.",
+      "result": "200 `{ invites: [{ token, created_at, expires_at }] }`, newest first.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "403 `forbidden` for a member who is not an admin."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "create-invite",
+      "name": "Create an invite link",
+      "description": "Makes a single-use link that lets one more person into the household for seven days.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "createInvite"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/households.js",
+        "symbol": "createInvite"
+      },
+      "action": "command",
+      "transport": "POST /apps/z-calendar/api/household/invites",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). Admins only.",
+      "result": "201 `{ token, url, days: 7 }`, the url under /apps/z-calendar/join/. Expired invites of every household are deleted first.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "403 `forbidden` for a member who is not an admin."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "revoke-invite",
+      "name": "Revoke an invite link",
+      "description": "Deletes one of the household's invites.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "revokeInvite"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/households.js",
+        "symbol": "revokeInvite"
+      },
+      "action": "command",
+      "transport": "DELETE /apps/z-calendar/api/household/invites/:token",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). Admins only.",
+      "result": "200 `{ ok: true }`, also when there was no such invite.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "403 `forbidden` for a member who is not an admin."
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "The client has no control for it yet; the planned household screen adds one ([plan](.#plan/redesign))."
+    },
+    {
+      "id": "join",
+      "name": "Follow an invite link",
+      "description": "Spends an invite: the signed-in person joins its household as a member.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "acceptInvite"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "dropEmptyOwnHouseholds"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/households.js",
+        "symbol": "acceptInvite"
+      },
+      "action": "command",
+      "transport": "GET /apps/z-calendar/join/:token",
+      "authorization": "Anyone with the link; somebody signed out is sent to sign in first (302 to /apps/z-calendar/auth/sign-in with the link as `return`).",
+      "result": "302 to /apps/z-calendar/. The invite is deleted; a household of their own that holds nothing else goes (`dropEmptyOwnHouseholds`).",
+      "failures": [
+        "A malformed, unknown, used or expired token: 302 to /apps/z-calendar/?invite=invalid."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "remove-member",
+      "name": "Remove a member, or leave",
+      "description": "Takes a signed-in person out of the household, with their own schedules in it.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "removeMember"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/households.js",
+        "symbol": "removeMember"
+      },
+      "action": "command",
+      "transport": "DELETE /apps/z-calendar/api/household/members/:userId",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). An admin may remove anybody; anybody may remove themselves.",
+      "result": "200 `{ ok: true }`; their schedules in this household are deleted with them.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "403 `forbidden` for a member removing somebody else.",
+        "404 `not_found` for somebody not in the household.",
+        "409 `last_admin` for removing the only admin."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "list-people",
+      "name": "List people",
+      "description": "Everyone a schedule can belong to: signed-in members and dependants.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "listPeople"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/schedules.js",
+        "symbol": "listPeople"
+      },
+      "action": "query",
+      "transport": "GET /apps/z-calendar/api/people",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's).",
+      "result": "200 `{ people: [...] }`: members as `kind: user` with picture and role, dependants as `kind: person` with colour.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "add-person",
+      "name": "Add a dependant",
+      "description": "Adds a person without a sign-in, such as a child, to the household.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "addPerson"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/schedules.js",
+        "symbol": "addPerson"
+      },
+      "action": "command",
+      "transport": "POST /apps/z-calendar/api/people",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). Any member.",
+      "result": "201 `{ id, kind: \"person\", name, colour }`; a colour that is not #rrggbb is dropped.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "400 `name_required` for an empty name."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "remove-person",
+      "name": "Remove a dependant",
+      "description": "Deletes a dependant and their schedules.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "removePerson"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/schedules.js",
+        "symbol": "removePerson"
+      },
+      "action": "command",
+      "transport": "DELETE /apps/z-calendar/api/people/:id",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). Any member; nothing else is checked.",
+      "result": "200 `{ ok: true }`, also when there was no such person.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs."
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "The client offers no control for it ([an open decision](.#decisions/removing-people))."
+    },
+    {
+      "id": "agenda",
+      "name": "Read the agenda",
+      "description": "Occurrences of the household's schedules in a date range, for everybody or the people asked for.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "agenda"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/schedules.js",
+        "symbol": "agenda"
+      },
+      "action": "query",
+      "transport": "GET /apps/z-calendar/api/agenda?from=&to=&people=a,b",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). Every member sees every schedule.",
+      "result": "200 `{ occurrences: [{ date, start, end, note?, schedule_id, owner_id, owner_kind, title, kind, colour, tz }] }`, by date and start; unknown people are ignored.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "400 `bad_range` for dates that are not YYYY-MM-DD, or `to` before `from`.",
+        "400 `range_too_long` for 62 days or more between `from` and `to`."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "list-schedules",
+      "name": "List schedules",
+      "description": "The household's schedules with their weekly rules, optionally one owner's.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "listSchedules"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/schedules.js",
+        "symbol": "listSchedules"
+      },
+      "action": "query",
+      "transport": "GET /apps/z-calendar/api/schedules?owner=",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's).",
+      "result": "200 `{ schedules: [...] }`, each with its `rules` and `can_edit` for the caller.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "create-schedule",
+      "name": "Create a schedule",
+      "description": "A new schedule for the caller, another member or a dependant.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "createSchedule"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "mayEdit"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/schedules.js",
+        "symbol": "createSchedule"
+      },
+      "action": "command",
+      "transport": "POST /apps/z-calendar/api/schedules",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). A member for themselves or a dependant; an admin for anyone (`mayEdit`).",
+      "result": "201 `{ id }`. Defaults: kind `other`, tz Atlantic/Reykjavik.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "404 `owner_not_found` for an owner not in the household.",
+        "403 `forbidden` for somebody else's schedule without being an admin.",
+        "400 `title_required`, `bad_kind`, `bad_colour`, `bad_tz`, `bad_date` or `bad_range` for a field that does not validate."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "update-schedule",
+      "name": "Change a schedule",
+      "description": "Changes a schedule's title, kind, colour, time zone or validity; never its owner.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "updateSchedule"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "mayEdit"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/schedules.js",
+        "symbol": "updateSchedule"
+      },
+      "action": "command",
+      "transport": "PATCH /apps/z-calendar/api/schedules/:id",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). `mayEdit`: the owner, any member for a dependant's, an admin for anyone's.",
+      "result": "200 `{ ok: true }`.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "404 `not_found` for a schedule not in the household.",
+        "403 `forbidden` without the right to change it.",
+        "400 for a field that does not validate, as when creating."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "delete-schedule",
+      "name": "Delete a schedule",
+      "description": "Deletes a schedule with its rules and exceptions.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "deleteSchedule"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "mayEdit"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/schedules.js",
+        "symbol": "deleteSchedule"
+      },
+      "action": "command",
+      "transport": "DELETE /apps/z-calendar/api/schedules/:id",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). `mayEdit`.",
+      "result": "200 `{ ok: true }`.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "404 `not_found` for a schedule not in the household.",
+        "403 `forbidden` without the right to change it."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "put-rules",
+      "name": "Replace the weekly pattern",
+      "description": "Replaces all of a schedule's weekly rules at once.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "putRules"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "mayEdit"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/schedules.js",
+        "symbol": "putRules"
+      },
+      "action": "command",
+      "transport": "PUT /apps/z-calendar/api/schedules/:id/rules",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). `mayEdit`.",
+      "result": "200 `{ ok: true, count }`.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "404 `not_found`, 403 `forbidden` as for changing a schedule.",
+        "400 `bad_rules` for anything but a list of at most 50.",
+        "400 `bad_weekday` (not 1 to 7), `bad_time` (not HH:MM, or end not after start), `bad_interval` (every_n_weeks not 1 to 8), `anchor_required` (alternate weeks without anchor_date)."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "list-exceptions",
+      "name": "List exceptions",
+      "description": "A schedule's exceptions between two dates.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "listExceptions"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/schedules.js",
+        "symbol": "listExceptions"
+      },
+      "action": "query",
+      "transport": "GET /apps/z-calendar/api/schedules/:id/exceptions?from=&to=",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's).",
+      "result": "200 `{ exceptions: [...] }` by date; without `from` and `to`, all of them.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "404 `not_found` for a schedule not in the household."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "add-exception",
+      "name": "Add an exception",
+      "description": "Cancels a date, moves it to other times, or adds an extra occurrence.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "addException"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "mayEdit"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/schedules.js",
+        "symbol": "addException"
+      },
+      "action": "command",
+      "transport": "POST /apps/z-calendar/api/schedules/:id/exceptions",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). `mayEdit`.",
+      "result": "201 `{ id }`.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "404 `not_found`, 403 `forbidden` as for changing a schedule.",
+        "400 `bad_date`, `bad_kind` (not cancel, move or add) or `bad_time` (move and add need times, end after start)."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "delete-exception",
+      "name": "Remove an exception",
+      "description": "Deletes one exception of a schedule.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "deleteException"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "mayEdit"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/schedules.js",
+        "symbol": "deleteException"
+      },
+      "action": "command",
+      "transport": "DELETE /apps/z-calendar/api/schedules/:id/exceptions/:eid",
+      "authorization": "Signed in (else 401 `unauthenticated`) and a member of the household asked for with `?household=`, or of their first (400 `bad_household` for a malformed id, 403 `forbidden` for somebody else's). `mayEdit`.",
+      "result": "200 `{ ok: true }`, also when there was no such exception.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_household` or 403 `forbidden` for a household id that is malformed or not theirs.",
+        "404 `not_found`, 403 `forbidden` as for changing a schedule."
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "The client has no control for it yet; the planned schedule editor adds one ([plan](.#plan/redesign))."
+    },
+    {
+      "id": "family-dates",
+      "name": "Read family dates",
+      "description": "The viewer's family dates from friends-and-family whose next occurrence falls in a range.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/family.js",
+          "symbol": "familyDates"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/family.js",
+        "symbol": "familyDates"
+      },
+      "action": "query",
+      "transport": "GET /apps/z-calendar/api/family-dates?from=&to=&types=&kinds=&circles=",
+      "authorization": "Signed in through the login service; otherwise 401 `unauthenticated`. Not tied to a household: friends-and-family decides what this viewer may see.",
+      "result": "200 `{ available, dates, circles }`; `available: false` with a `reason` (`missing` or `failed`) and no dates when friends-and-family is absent, throws, takes over 3 s or answers nonsense.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "400 `bad_date` for dates that are not YYYY-MM-DD, or `from` after `to`."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "get-prefs",
+      "name": "Read my preferences",
+      "description": "The caller's own Upcoming range and family-date filters.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/prefs.js",
+          "symbol": "getPrefs"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/prefs.js",
+        "symbol": "getPrefs"
+      },
+      "action": "query",
+      "transport": "GET /apps/z-calendar/api/prefs",
+      "authorization": "Signed in through the login service; otherwise 401 `unauthenticated`. Only one's own.",
+      "result": "200 `{ prefs, stored }`; the defaults with `stored: false` when they cannot be read.",
+      "failures": [
+        "401 `unauthenticated` when not signed in."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "put-prefs",
+      "name": "Change my preferences",
+      "description": "Merges a partial change into the caller's preferences; unknown keys and bad values are ignored.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/prefs.js",
+          "symbol": "putPrefs"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/prefs.js",
+        "symbol": "putPrefs"
+      },
+      "action": "command",
+      "transport": "PUT /apps/z-calendar/api/prefs",
+      "authorization": "Signed in through the login service; otherwise 401 `unauthenticated`. Only one's own.",
+      "result": "200 `{ prefs, stored: true }`.",
+      "failures": [
+        "401 `unauthenticated` when not signed in.",
+        "503 `prefs_unavailable` when they cannot be saved."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "old-address",
+      "name": "Follow an old address",
+      "description": "Sends /calendar* and /apps/calendar* to the same path under /apps/z-calendar.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        }
+      ],
+      "entrypoint": {
+        "path": "src/index.js",
+        "symbol": "route"
+      },
+      "action": "query",
+      "transport": "GET or HEAD /calendar*, /apps/calendar*",
+      "authorization": "Anyone.",
+      "result": "301 to the same path and query under /apps/z-calendar.",
+      "failures": [
+        "Any other method: 405 `moved`, with `allow: GET, HEAD`."
+      ],
+      "evidenceStatus": "source-verified"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": ".#capability",
+      "relationship": "The capabilities these operations offer."
+    },
+    {
+      "ref": ".#use-case",
+      "relationship": "The use cases whose steps call them."
+    }
+  ]
+}

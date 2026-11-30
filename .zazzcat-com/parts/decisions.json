@@ -25,7 +25,7 @@
       "summary": "Google (and the other providers) through the vendored icelander-auth library and an ACCOUNTS service binding; no provider code here.",
       "status": "accepted",
       "context": "The owner asked for the same Google login mechanism Snekkjó uses.",
-      "decision": "App id calendar, cookie calendar_session on /calendar, callback https://icelander.net/calendar/auth/callback.",
+      "decision": "The calendar signs in as the app calendar of icelander.net's login service, through the vendored icelander-auth library and the ACCOUNTS service binding. Where it signs in (callback, cookie path) is in [move-to-z-calendar](.#decisions/move-to-z-calendar).",
       "rationale": "One sign-in for icelander.net; the provider needs to know one site only.",
       "decidedBy": "The owner",
       "decidedOn": "2026-11-13",
@@ -39,8 +39,13 @@
         {
           "path": "src/index.js",
           "symbol": "auth"
+        },
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "services"
         }
-      ]
+      ],
+      "details": "When it was taken the app signed in at /calendar (callback https://icelander.net/calendar/auth/callback); that changed with the move to /apps/z-calendar."
     },
     {
       "id": "light-only",
@@ -59,7 +64,12 @@
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": "public/app.css"
+          "path": "public/app.css",
+          "symbol": ":root"
+        },
+        {
+          "path": "public/index.html",
+          "symbol": "color-scheme"
         }
       ]
     },
@@ -131,7 +141,7 @@
       "title": "How somebody is removed from a household",
       "summary": "The approved household design has no control for removing a member or a dependant, though the API can do both.",
       "status": "open",
-      "context": "DELETE /household/members/:id (an admin, or the person leaving) and DELETE /people/:id exist, and the current client offers them. design/source/Household.dc.html shows only Yfirgefa heimilið.",
+      "context": "DELETE /household/members/:id (an admin removing somebody, or anybody leaving) and DELETE /people/:id (any member removing a dependant) exist. The current client offers removing and leaving on the household screen, but nothing removes a dependant. design/source/Household.dc.html shows only Yfirgefa heimilið.",
       "waitingOn": "The owner",
       "options": [
         {
@@ -148,7 +158,17 @@
         "by": "The owner",
         "date": "2026-11-13"
       },
-      "evidenceStatus": "proposed"
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "public/app.js",
+          "symbol": "householdView"
+        }
+      ]
     },
     {
       "id": "several-households",
@@ -172,31 +192,19 @@
         "by": "The owner",
         "date": "2026-11-13"
       },
-      "evidenceStatus": "proposed"
-    },
-    {
-      "id": "move-to-apps-calendar",
-      "title": "The calendar's home is /apps/calendar",
-      "summary": "One Worker serves both /apps/calendar and /calendar; the old path redirects (308) only when the owner turns it on. Superseded by move-to-z-calendar before the switch was ever turned on.",
-      "status": "superseded",
-      "decidedBy": "The owner",
-      "decidedOn": "2026-11-21",
-      "context": "Every app of the owner has a home under icelander.net/apps/<id>. The calendar's callback and cookie path were registered at /calendar.",
-      "decision": "Both routes, each with its own sign-in (callback and cookie path, same app id and cookie name). OLD_PATH_REDIRECTS=\"true\" makes /calendar* answer a 308 to /apps/calendar* for every method except /calendar/auth/callback, which keeps answering. New invite links use the new path once the redirect is on; old invite links work at either.",
-      "rationale": "Additive and reversible: the old address works exactly as before until the switch is flipped.",
-      "evidenceStatus": "source-verified",
+      "evidenceStatus": "proposed",
       "sources": [
         {
           "path": "src/index.js",
           "symbol": "route"
         },
         {
-          "path": "wrangler.jsonc",
-          "symbol": "routes"
+          "path": "src/households.js",
+          "symbol": "dropEmptyOwnHouseholds"
         },
         {
-          "path": "test/unit-base-path.mjs",
-          "symbol": "OLD_PATH_REDIRECTS"
+          "path": "public/app.js",
+          "symbol": "api"
         }
       ]
     },
@@ -208,7 +216,7 @@
       "decidedBy": "The owner",
       "decidedOn": "2026-11-22",
       "context": "The family's private apps (the calendar and friends-and-family) sit together under /apps/z-*. The calendar was served at /apps/calendar and /calendar, each with its own sign-in.",
-      "decision": "One sign-in, callback https://icelander.net/apps/z-calendar/auth/callback, cookie calendar_session on Path /apps/z-calendar, app id calendar. The old paths 301 to the matching new path with the query kept (old sign-in callbacks included); other methods get 405 moved. Same Worker name and D1, so households are untouched. OLD_PATH_REDIRECTS is gone.",
+      "decision": "One sign-in, callback https://icelander.net/apps/z-calendar/auth/callback, cookie calendar_session on Path /apps/z-calendar, app id calendar. The old paths 301 to the matching new path with the query kept (old sign-in callbacks included); other methods get 405 moved. Same Worker name and D1, so households are untouched.",
       "rationale": "A single address and a single sign-in; links and bookmarks keep working through the redirect, and nothing is written to a path that has moved.",
       "evidenceStatus": "source-verified",
       "sources": [
@@ -221,9 +229,11 @@
           "symbol": "routes"
         },
         {
-          "path": "test/unit-base-path.mjs"
+          "path": "test/unit-base-path.mjs",
+          "symbol": "BASE"
         }
-      ]
+      ],
+      "details": "It replaced an earlier step, serving /apps/calendar and /calendar side by side with OLD_PATH_REDIRECTS (2026-11-21), before that switch was ever turned on; the switch is gone."
     },
     {
       "id": "family-dates-from-faf",
@@ -250,6 +260,54 @@
         },
         {
           "path": "test/unit-family.mjs"
+        }
+      ]
+    },
+    {
+      "id": "admin-handover",
+      "title": "How the only admin hands a household over",
+      "summary": "Nothing makes a member an admin, and the last admin cannot leave (409 last_admin), so a household's only admin is there for good.",
+      "status": "open",
+      "context": "createHouseholdFor makes the first person the admin; acceptInvite always adds a member; removeMember refuses to remove the last admin. No route changes a role. In practice the person who opened the calendar first can never leave their family's household, and nobody else can invite or rename.",
+      "waitingOn": "The owner",
+      "blocks": [
+        {
+          "description": "Leaving, for a household's only admin.",
+          "path": "src/households.js"
+        }
+      ],
+      "options": [
+        {
+          "title": "An admin makes another member an admin",
+          "consequences": "A new route (PATCH /household/members/:id with a role) and a control on the household screen; more than one admin becomes normal."
+        },
+        {
+          "title": "Leaving hands the role on",
+          "consequences": "When the last admin leaves, the longest-standing member becomes admin; no new control, but the choice is automatic."
+        },
+        {
+          "title": "Keep it as it is",
+          "consequences": "Nothing to build; a household's admin stays until the database is edited."
+        }
+      ],
+      "origin": {
+        "kind": "review",
+        "by": "An agent reviewing the zspace conversion",
+        "date": "2026-11-30"
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "src/households.js",
+          "symbol": "removeMember"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "acceptInvite"
+        },
+        {
+          "path": "src/index.js",
+          "symbol": "route"
         }
       ]
     }

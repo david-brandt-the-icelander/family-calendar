@@ -1,0 +1,305 @@
+{
+  "kind": "verification",
+  "title": "Family calendar verification",
+  "description": "How the calendar's behavior is checked: all of it by scripts/ci-test.sh.",
+  "entities": [
+    {
+      "id": "household-isolation",
+      "title": "Households are isolated",
+      "summary": "Somebody in another household sees and changes nothing in this one.",
+      "subject": [
+        {
+          "ref": ".#capability/schedules"
+        },
+        {
+          "ref": ".#capability/households"
+        }
+      ],
+      "criteria": [
+        "An outsider lists no schedules",
+        "Naming another household gives 403",
+        "Changing or deleting its schedules gives 404"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "test/itest.sh",
+          "symbol": "--- isolation",
+          "command": "scripts/ci-test.sh",
+          "description": "Zed, alone in a household of their own, against Anna's"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "test/itest.sh",
+          "symbol": "--- isolation"
+        }
+      ]
+    },
+    {
+      "id": "expansion",
+      "title": "Weekly patterns expand correctly",
+      "summary": "Rules, alternate weeks, validity and exceptions give the hand-worked occurrences.",
+      "subject": [
+        {
+          "ref": ".#feature/weekly-schedules"
+        }
+      ],
+      "criteria": [
+        "Fortnightly rules fall on their anchor week and every second one",
+        "cancel, move and add change the dates they name",
+        "valid_from and valid_until bound the occurrences"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "test/unit-expand.mjs",
+          "command": "node test/unit-expand.mjs"
+        },
+        {
+          "type": "automated",
+          "path": "test/itest.sh",
+          "symbol": "--- schedules"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "test/unit-expand.mjs",
+          "symbol": "unit-expand.mjs"
+        },
+        {
+          "path": "test/itest.sh",
+          "symbol": "--- schedules"
+        }
+      ]
+    },
+    {
+      "id": "invites-and-roles",
+      "title": "Invites and roles",
+      "summary": "Only admins invite and rename; an invite works once; the last admin cannot leave; an empty own household goes on joining.",
+      "subject": [
+        {
+          "ref": ".#feature/households-and-invites"
+        }
+      ],
+      "criteria": [
+        "An invite lets one person in, once",
+        "A member cannot invite, rename or remove somebody else",
+        "The last admin gets 409",
+        "An empty own household goes; one with anything in it stays"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "test/itest.sh",
+          "symbol": "--- household and invites"
+        },
+        {
+          "type": "automated",
+          "path": "test/itest.sh",
+          "symbol": "--- leaving"
+        },
+        {
+          "type": "automated",
+          "path": "test/ui/calendar.spec.js",
+          "symbol": "a household: schedule, week, invite, a second person joins"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "test/itest.sh",
+          "symbol": "--- household and invites"
+        },
+        {
+          "path": "test/itest.sh",
+          "symbol": "--- leaving"
+        },
+        {
+          "path": "test/ui/calendar.spec.js",
+          "symbol": "a household: schedule, week, invite, a second person joins"
+        }
+      ]
+    },
+    {
+      "id": "old-addresses",
+      "title": "Old addresses redirect",
+      "summary": "The old paths answer 301 to the same path and query, and refuse writes.",
+      "subject": [
+        {
+          "ref": ".#feature/old-addresses"
+        }
+      ],
+      "criteria": [
+        "GET and HEAD give 301 with path and query kept",
+        "POST gives 405",
+        "Sign-in uses the /apps/z-calendar callback"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "test/unit-base-path.mjs",
+          "command": "node test/unit-base-path.mjs"
+        },
+        {
+          "type": "automated",
+          "path": "test/itest.sh",
+          "symbol": "--- the old addresses"
+        },
+        {
+          "type": "automated",
+          "path": "test/ui/calendar.spec.js",
+          "symbol": "the old addresses land on /apps/z-calendar, path and query kept"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "test/unit-base-path.mjs",
+          "symbol": "unit-base-path.mjs"
+        },
+        {
+          "path": "test/itest.sh",
+          "symbol": "--- the old addresses"
+        },
+        {
+          "path": "test/ui/calendar.spec.js",
+          "symbol": "the old addresses land on /apps/z-calendar, path and query kept"
+        }
+      ]
+    },
+    {
+      "id": "family-dates-fail-soft",
+      "title": "Family dates, and failing soft",
+      "summary": "What is asked of friends-and-family, what reaches the client, and that the calendar carries on without it.",
+      "subject": [
+        {
+          "ref": ".#feature/family-dates"
+        },
+        {
+          "ref": ".#feature/upcoming"
+        }
+      ],
+      "criteria": [
+        "Rows are cleaned and links kept on icelander.net only",
+        "Circles filter but all are listed",
+        "Missing, throwing or nonsense gives available: false and the rest works",
+        "Preferences are per person"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "test/unit-family.mjs",
+          "command": "node test/unit-family.mjs"
+        },
+        {
+          "type": "automated",
+          "path": "test/itest.sh",
+          "symbol": "--- family dates (friends-and-family stand-in)"
+        },
+        {
+          "type": "automated",
+          "path": "test/itest.sh",
+          "symbol": "--- preferences"
+        },
+        {
+          "type": "automated",
+          "path": "test/ui/calendar.spec.js",
+          "symbol": "friends-and-family down: the calendar still works, with a small notice"
+        },
+        {
+          "type": "automated",
+          "path": "test/ui/calendar.spec.js",
+          "symbol": "upcoming: the ranges, the type and circle filters, and the range remembered"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "test/unit-family.mjs",
+          "symbol": "unit-family.mjs"
+        },
+        {
+          "path": "test/itest.sh",
+          "symbol": "--- family dates (friends-and-family stand-in)"
+        },
+        {
+          "path": "test/itest.sh",
+          "symbol": "--- preferences"
+        },
+        {
+          "path": "test/ui/calendar.spec.js",
+          "symbol": "friends-and-family down: the calendar still works, with a small notice"
+        },
+        {
+          "path": "test/ui/calendar.spec.js",
+          "symbol": "upcoming: the ranges, the type and circle filters, and the range remembered"
+        }
+      ]
+    },
+    {
+      "id": "client-draws",
+      "title": "The client draws",
+      "summary": "Every screen renders in a real browser without script errors, at phone width and in Icelandic.",
+      "subject": [
+        {
+          "ref": ".#feature/languages"
+        },
+        {
+          "ref": ".#feature/week-agenda"
+        }
+      ],
+      "criteria": [
+        "No element printed as text and no browser error on any screen",
+        "Nothing scrolls sideways at phone width",
+        "Icelandic when the browser asks for it",
+        "Light colour scheme"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "test/ui/calendar.spec.js",
+          "command": "npx playwright test",
+          "description": "Run by scripts/ci-test.sh against wrangler dev"
+        }
+      ],
+      "details": "AGENTS.md asks for a browser test that would fail without any change to public/. On Mondays one of these fails for a reason of its own ([ui-test-fails-on-mondays](.#backlog/ui-test-fails-on-mondays)).",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "test/ui/calendar.spec.js",
+          "symbol": "calendar.spec.js"
+        }
+      ]
+    },
+    {
+      "id": "vendored-library",
+      "title": "The vendored sign-in library is unedited",
+      "summary": "vendor/icelander-auth is byte for byte what icelander.net published.",
+      "subject": [
+        {
+          "path": "vendor/icelander-auth"
+        }
+      ],
+      "criteria": [
+        "The copy matches its STAMP.json"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "test/vendored.mjs",
+          "command": "node test/vendored.mjs"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "test/vendored.mjs",
+          "symbol": "vendored.mjs"
+        }
+      ]
+    }
+  ]
+}

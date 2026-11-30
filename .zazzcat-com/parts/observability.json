@@ -1,0 +1,60 @@
+{
+  "kind": "observability",
+  "title": "Family calendar observability",
+  "description": "What the Worker logs.",
+  "entities": [
+    {
+      "id": "request-threw",
+      "title": "A request threw",
+      "summary": "Any uncaught error in a request, answered with 500 `internal`.",
+      "signalType": "log",
+      "name": "request_threw",
+      "meaning": "The request failed on the Worker's side; the caller got 500.",
+      "dimensions": [
+        "level: error",
+        "path",
+        "error (the message)"
+      ],
+      "access": "Cloudflare Workers logs of family-calendar (observability is enabled in wrangler.jsonc).",
+      "excludes": [
+        "The user, the query and the body"
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "fetch"
+        },
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "observability"
+        }
+      ]
+    },
+    {
+      "id": "faf-failed",
+      "title": "friends-and-family failed",
+      "summary": "The FAF binding threw or timed out; the client was told family dates are unavailable.",
+      "signalType": "log",
+      "name": "faf_failed",
+      "meaning": "friends-and-family could not answer a family-dates request in time.",
+      "dimensions": [
+        "level: warn",
+        "error (the message)"
+      ],
+      "access": "Cloudflare Workers logs of family-calendar.",
+      "excludes": [
+        "The viewer",
+        "Any date or person"
+      ],
+      "details": "A missing binding or an answer that is not a list gives `available: false` without this log.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "src/family.js",
+          "symbol": "familyDates"
+        }
+      ]
+    }
+  ]
+}

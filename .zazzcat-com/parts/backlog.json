@@ -134,6 +134,61 @@
         "date": "2026-11-13"
       },
       "evidenceStatus": "proposed"
+    },
+    {
+      "id": "ci-test-leaves-wrangler",
+      "title": "scripts/ci-test.sh leaves wrangler dev running",
+      "type": "defect",
+      "status": "proposed",
+      "summary": "The exit trap kills the npx process it started, not wrangler dev under it, so the server stays on :8801. The next run deletes its database under it and most of test/itest.sh fails with 500s.",
+      "expected": "Every run of scripts/ci-test.sh starts from a fresh wrangler dev and leaves nothing running.",
+      "observed": "After a run, wrangler dev and its workerd processes are still running, owned by init. A second run reports SQLITE_CANTOPEN in .wrangler/dev.log and anything from 4 to 60 of the 80 API checks failing; the first run from a clean machine passes all 80.",
+      "reproduction": [
+        "Run scripts/ci-test.sh once.",
+        "Check that wrangler dev is still running (ps).",
+        "Run scripts/ci-test.sh again."
+      ],
+      "details": "Found while reviewing the conversion to the zspace: the 20 passed, 60 failed reported from an earlier sandbox is this, not the conversion, which changed no code, test or script. Killing the process group, or waiting for :8801 to be free before starting, would do.",
+      "origin": {
+        "kind": "review",
+        "by": "An agent reviewing the zspace conversion",
+        "date": "2026-11-30"
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "scripts/ci-test.sh",
+          "symbol": "trap"
+        }
+      ]
+    },
+    {
+      "id": "ui-test-fails-on-mondays",
+      "title": "The household browser test fails on Mondays",
+      "type": "defect",
+      "status": "proposed",
+      "summary": "The test expects the week's first square to say \"Nothing scheduled\", but the friends-and-family stand-in puts a birthday on today, and on a Monday (UTC) today is that square.",
+      "expected": "test/ui/calendar.spec.js passes on any day of the week.",
+      "observed": "On a Monday, \"a household: schedule, week, invite, a second person joins\" fails at its first check: the first day holds the stand-in's birthday.",
+      "reproduction": [
+        "Run scripts/ci-test.sh on a Monday (UTC)."
+      ],
+      "origin": {
+        "kind": "review",
+        "by": "An agent reviewing the zspace conversion",
+        "date": "2026-11-30"
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "test/ui/calendar.spec.js",
+          "symbol": "a household: schedule, week, invite, a second person joins"
+        },
+        {
+          "path": "test/faf-mock/index.js",
+          "symbol": "plus"
+        }
+      ]
     }
   ]
 }

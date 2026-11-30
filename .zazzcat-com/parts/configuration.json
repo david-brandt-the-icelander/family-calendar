@@ -24,9 +24,31 @@
       ]
     },
     {
+      "id": "accounts-binding",
+      "title": "ACCOUNTS service binding",
+      "summary": "The service binding to the login service's Worker accounts, entrypoint Internal, through which the library redeems sign-ins and looks sessions up.",
+      "key": "ACCOUNTS",
+      "type": "service binding (services in wrangler.jsonc)",
+      "sensitive": false,
+      "scope": "family-calendar Worker",
+      "takesEffect": "at deploy",
+      "details": "Required: without it, or without ACCOUNTS_JWKS, sign-in is off and nobody is signed in (fail closed). The tests use the stand-in sign-in instead and never reach it.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "services"
+        },
+        {
+          "path": "vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        }
+      ]
+    },
+    {
       "id": "dev-sign-in",
       "title": "Stand-in sign-in for tests",
-      "summary": "DEV_SIGN_IN=\"true\" turns on /apps/z-calendar/auth/dev, only on a localhost address.",
+      "summary": "DEV_SIGN_IN=\"true\" turns on /apps/z-calendar/auth/dev, the library's stand-in sign-in, and only on a localhost address.",
       "key": "DEV_SIGN_IN",
       "type": "string (.dev.vars, never a deployed var)",
       "sensitive": false,
@@ -35,6 +57,10 @@
       "details": "Must be the string \"true\"; wrangler's --var passes a boolean, which the library ignores. Needs --local-upstream localhost:<port>.",
       "evidenceStatus": "source-verified",
       "sources": [
+        {
+          "path": "vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        },
         {
           "path": "scripts/ci-test.sh"
         }

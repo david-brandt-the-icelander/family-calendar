@@ -1,0 +1,46 @@
+{
+  "kind": "pipeline",
+  "title": "Family calendar pipeline",
+  "description": "The zizd pipeline zazzle runs for this repository.",
+  "entities": [
+    {
+      "id": "zizd-default",
+      "title": "zizd pipeline default",
+      "summary": "check, test and build on every change outside design/ and the root Markdown; deploy from the build's artifacts.",
+      "trigger": "A change to the repository, except design/** and *.md at the root (the pipeline file's paths), on main; the pipeline file itself lives in the orchestrator.",
+      "checks": [
+        "check: the zspace is valid (Meta/Agents/Zspace/check.py)",
+        "test: npm ci, then scripts/ci-test.sh",
+        "build: wrangler deploy --dry-run into dist/"
+      ],
+      "blocks": "The deploy step, which applies the D1 migrations and deploys dist/index.js; it refuses without CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID or without the build's artifacts.",
+      "notChecked": [
+        "That friends-and-family is deployed first",
+        "The login service's APPS entry"
+      ],
+      "secrets": [
+        "CLOUDFLARE_API_TOKEN (deploy only)"
+      ],
+      "details": "There is no GitHub Actions workflow any more; these steps replaced it.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "The pipeline file"
+        },
+        {
+          "path": ".zazzle/zizd/check/run.sh",
+          "symbol": "run.sh"
+        },
+        {
+          "path": ".zazzle/zizd/test/run.sh",
+          "symbol": "run.sh"
+        },
+        {
+          "path": ".zazzle/zizd/deploy/run.sh",
+          "symbol": "run.sh"
+        }
+      ]
+    }
+  ]
+}

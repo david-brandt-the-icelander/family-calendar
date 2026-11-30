@@ -25,7 +25,7 @@
           "ref": ".#backlog/ics-import"
         }
       ],
-      "approach": "One pull request per step, each with browser tests for what it draws, itest checks that a second household stays untouched by anything new in the API, and its .dev files updated. The shell lands first and splits public/app.js into a module per screen, so the later steps touch different files. The week comes next because it brings person colours and occurrence status, which the household and schedule screens use. After that the schedule editor, the household and the invite screen are independent and can be built in parallel. Import comes last: it opens from the schedule editor and merges into existing schedules. Nothing is deployed unless the owner asks.",
+      "approach": "One pull request per step, each with browser tests for what it draws, itest checks that a second household stays untouched by anything new in the API, and its zspace documents updated. The shell lands first and splits public/app.js into a module per screen, so the later steps touch different files. The week comes next because it brings person colours and occurrence status, which the household and schedule screens use. After that the schedule editor, the household and the invite screen are independent and can be built in parallel. Import comes last: it opens from the schedule editor and merges into existing schedules. Nothing is deployed unless the owner asks.",
       "steps": [
         {
           "id": "shell",

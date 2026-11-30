@@ -21,7 +21,7 @@ The approved look of the client, and the calendar import, are in `design/README.
 
 ## The zspace: this repository's description of itself
 
-The repository documents itself in its zspace, `.zazzcat-com/zspace.json`, in the directory form: one document per file, at `.zazzcat-com/parts/<id>.json` (there is one area, the root; a state diagram's file is its machine's name). The format is the zspace metadata standard (<https://github.com/david-brandt-the-icelander/cyberspace-explorer>, `docs/standard/`), and its JSON Schema is `Meta/Agents/Zspace/zspace.schema.json`.
+The repository documents itself in its zspace, `.zazzcat-com/zspace.json`, in the directory form: one document per file, at `.zazzcat-com/parts/<id>.json` (all of them in the root area; a state diagram's file is its machine's name). The format is the zspace metadata standard (<https://github.com/david-brandt-the-icelander/cyberspace-explorer>, `docs/standard/`), and its JSON Schema is `Meta/Agents/Zspace/zspace.schema.json`.
 
 - Read the documents before changing the code they describe. Update them in the same commit as the code, and delete one that stops applying.
 - What the system does and offers goes in views (`use-case`, `user-journey`, `capability`, `feature`, `operation`); how it is built in `component`, `class`, `state` and `deployment`; who uses it in the `actor` view. What it intends, promises and needs (backlog, decisions, configuration, plan and the rest) goes in knowledge documents. Wanted work is a `backlog` record, and a question only the owner can answer is a `decisions` record with `status: open`.

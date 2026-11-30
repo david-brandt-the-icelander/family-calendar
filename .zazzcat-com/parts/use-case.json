@@ -1,0 +1,376 @@
+{
+  "kind": "use-case",
+  "title": "Family calendar use cases",
+  "description": "How the household's people reach their goals through the calendar, step by step.",
+  "sources": [
+    {
+      "path": "src/index.js",
+      "symbol": "route"
+    },
+    {
+      "path": "public/app.js",
+      "symbol": "render"
+    }
+  ],
+  "evidenceStatus": "source-verified",
+  "entities": [
+    {
+      "id": "bring-someone-in",
+      "name": "Bring someone into the household",
+      "description": "An admin invites a family member, who follows the link and joins.",
+      "sources": [
+        {
+          "path": "src/households.js",
+          "symbol": "createInvite"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "acceptInvite"
+        },
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        }
+      ],
+      "actor": "Household admin",
+      "actorRef": ".#actor/household-admin",
+      "goal": "Another person shares the household and sees its schedules.",
+      "preconditions": [
+        "The admin is signed in and an admin of the household."
+      ],
+      "postconditions": [
+        "The person is a member of the household.",
+        "The invite is gone.",
+        "A household of their own that held nothing else is gone."
+      ],
+      "flow": [
+        {
+          "id": "invite",
+          "actor": "Household admin",
+          "participantKind": "actor",
+          "actorRef": ".#actor/household-admin",
+          "action": "Presses Invite on the Household screen.",
+          "sources": [
+            {
+              "path": "public/app.js",
+              "symbol": "householdView"
+            }
+          ]
+        },
+        {
+          "id": "make-link",
+          "actor": "Calendar",
+          "participantKind": "system",
+          "action": "Stores a single-use token for seven days and returns its link.",
+          "sources": [
+            {
+              "path": "src/households.js",
+              "symbol": "createInvite"
+            }
+          ]
+        },
+        {
+          "id": "pass-on",
+          "actor": "Household admin",
+          "participantKind": "actor",
+          "actorRef": ".#actor/household-admin",
+          "action": "Copies the link and passes it on outside the calendar.",
+          "sources": [
+            {
+              "path": "public/app.js",
+              "symbol": "householdView"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "actor": "Household member",
+          "participantKind": "actor",
+          "actorRef": ".#actor/household-member",
+          "action": "Opens /apps/z-calendar/join/<token>.",
+          "sources": [
+            {
+              "path": "src/index.js",
+              "symbol": "route"
+            }
+          ]
+        },
+        {
+          "id": "sign-in",
+          "actor": "Calendar",
+          "participantKind": "system",
+          "action": "Sends somebody signed out to sign in through the login service, returning to the link.",
+          "sources": [
+            {
+              "path": "src/index.js",
+              "symbol": "route"
+            }
+          ]
+        },
+        {
+          "id": "accept",
+          "actor": "Calendar",
+          "participantKind": "system",
+          "action": "Deletes the invite, adds the person as a member and removes an empty household of theirs.",
+          "sources": [
+            {
+              "path": "src/households.js",
+              "symbol": "acceptInvite"
+            },
+            {
+              "path": "src/households.js",
+              "symbol": "dropEmptyOwnHouseholds"
+            }
+          ]
+        },
+        {
+          "id": "home",
+          "actor": "Calendar",
+          "participantKind": "system",
+          "action": "Redirects to the calendar, which shows their first household.",
+          "sources": [
+            {
+              "path": "src/index.js",
+              "symbol": "route"
+            },
+            {
+              "path": "public/app.js",
+              "symbol": "render"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "invite",
+          "condition": "The person is not an admin.",
+          "outcome": "The screen has no Invite button, and the API answers 403.",
+          "sources": [
+            {
+              "path": "public/app.js",
+              "symbol": "householdView"
+            },
+            {
+              "path": "src/index.js",
+              "symbol": "route"
+            }
+          ]
+        },
+        {
+          "atStep": "accept",
+          "condition": "The token is malformed, unknown, used or expired.",
+          "outcome": "Redirect to /apps/z-calendar/?invite=invalid; nothing changes.",
+          "sources": [
+            {
+              "path": "src/index.js",
+              "symbol": "route"
+            },
+            {
+              "path": "src/households.js",
+              "symbol": "acceptInvite"
+            }
+          ]
+        },
+        {
+          "atStep": "accept",
+          "condition": "Their own household has another member, a dependant or a schedule.",
+          "outcome": "It stays and, being older, is the one the client shows ([open decision](.#decisions/several-households)).",
+          "sources": [
+            {
+              "path": "src/households.js",
+              "symbol": "dropEmptyOwnHouseholds"
+            },
+            {
+              "path": "src/households.js",
+              "symbol": "myHouseholds"
+            }
+          ]
+        }
+      ],
+      "supportingActors": [
+        {
+          "name": "Household member",
+          "actorRef": ".#actor/household-member"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "keep-a-schedule",
+      "name": "Keep a schedule",
+      "description": "A member puts in a weekly commitment, for themselves or a dependant, and sees it in the week.",
+      "sources": [
+        {
+          "path": "src/schedules.js",
+          "symbol": "createSchedule"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "putRules"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "addException"
+        },
+        {
+          "path": "public/app.js",
+          "symbol": "schedulesView"
+        }
+      ],
+      "actor": "Household member",
+      "actorRef": ".#actor/household-member",
+      "goal": "A recurring commitment shows on the right days for the whole household.",
+      "preconditions": [
+        "The member is signed in and in the household.",
+        "The owner is themselves or a dependant, or the member is an admin."
+      ],
+      "postconditions": [
+        "The schedule, its weekly rules and any exceptions are stored in the household.",
+        "The agenda returns its occurrences to every member."
+      ],
+      "flow": [
+        {
+          "id": "create",
+          "actor": "Household member",
+          "participantKind": "actor",
+          "actorRef": ".#actor/household-member",
+          "action": "On Schedules, picks the owner, a title and a kind, and adds it.",
+          "sources": [
+            {
+              "path": "public/app.js",
+              "symbol": "schedulesView"
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "actor": "Calendar",
+          "participantKind": "system",
+          "action": "Checks the owner is in the household and the member may edit their schedules, and stores it.",
+          "sources": [
+            {
+              "path": "src/schedules.js",
+              "symbol": "createSchedule"
+            },
+            {
+              "path": "src/schedules.js",
+              "symbol": "mayEdit"
+            }
+          ]
+        },
+        {
+          "id": "times",
+          "actor": "Household member",
+          "participantKind": "actor",
+          "actorRef": ".#actor/household-member",
+          "action": "Adds weekly times, each optionally every n weeks from an anchor date, and saves.",
+          "sources": [
+            {
+              "path": "public/app.js",
+              "symbol": "scheduleCard"
+            }
+          ]
+        },
+        {
+          "id": "save",
+          "actor": "Calendar",
+          "participantKind": "system",
+          "action": "Updates the schedule and replaces its weekly rules.",
+          "sources": [
+            {
+              "path": "src/schedules.js",
+              "symbol": "updateSchedule"
+            },
+            {
+              "path": "src/schedules.js",
+              "symbol": "putRules"
+            }
+          ]
+        },
+        {
+          "id": "exception",
+          "actor": "Household member",
+          "participantKind": "actor",
+          "actorRef": ".#actor/household-member",
+          "action": "Optionally cancels, moves or adds a date.",
+          "sources": [
+            {
+              "path": "public/app.js",
+              "symbol": "scheduleCard"
+            },
+            {
+              "path": "src/schedules.js",
+              "symbol": "addException"
+            }
+          ]
+        },
+        {
+          "id": "week",
+          "actor": "Calendar",
+          "participantKind": "system",
+          "action": "Expands the rules and exceptions into the week each member looks at.",
+          "sources": [
+            {
+              "path": "src/schedules.js",
+              "symbol": "agenda"
+            },
+            {
+              "path": "src/expand.js",
+              "symbol": "expand"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "store",
+          "condition": "The owner is another signed-in member and the member is not an admin.",
+          "outcome": "403 `forbidden`; the client shows the message.",
+          "sources": [
+            {
+              "path": "src/schedules.js",
+              "symbol": "createSchedule"
+            }
+          ]
+        },
+        {
+          "atStep": "store",
+          "condition": "The title is empty.",
+          "outcome": "400 `title_required`; nothing is stored.",
+          "sources": [
+            {
+              "path": "src/schedules.js",
+              "symbol": "createSchedule"
+            }
+          ]
+        },
+        {
+          "atStep": "save",
+          "condition": "A time is not HH:MM or ends before it starts, an interval is outside 1 to 8, or alternate weeks lack an anchor.",
+          "outcome": "400 with its code; the rules are unchanged and the client shows the message.",
+          "sources": [
+            {
+              "path": "src/schedules.js",
+              "symbol": "putRules"
+            }
+          ]
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": ".#operation",
+      "relationship": "The operations the steps call."
+    },
+    {
+      "ref": ".#feature",
+      "relationship": "The features they exercise."
+    },
+    {
+      "ref": ".#user-journey",
+      "relationship": "The journey they are stages of."
+    }
+  ]
+}
