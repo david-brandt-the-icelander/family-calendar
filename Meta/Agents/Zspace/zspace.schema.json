@@ -1,0 +1,5014 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zazzcat.com/pearls/zspace/1/draft/6/zspace.schema.json",
+  "title": "zspace",
+  "description": "The entry document of a zspace: what a system is, how it is built and what is known about it. Version 1, under development.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "This schema's URL."
+    },
+    "zspace": {
+      "const": 1,
+      "description": "The format version."
+    },
+    "draft": {
+      "const": 6,
+      "description": "While version 1 is under development: the draft this document follows. A draft may change without notice. Version 1 as released has no such field."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "What to call the system."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One sentence."
+    },
+    "documents": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/embeddedDocument"
+              },
+              {
+                "$ref": "#/$defs/documentFile"
+              }
+            ]
+          }
+        },
+        {
+          "$ref": "#/$defs/documentDirectory"
+        }
+      ],
+      "description": "The documents: each embedded, or in a file of its own; or a directory of them."
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/related"
+      },
+      "maxItems": 50
+    },
+    "noAi": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^/"
+      },
+      "maxItems": 200,
+      "description": "Path prefixes of a website that an AI step must not read."
+    }
+  },
+  "required": [
+    "zspace",
+    "draft",
+    "name",
+    "documents"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-[A-Za-z0-9._]+-.+$": true
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[^/#]+$",
+      "description": "An identifier. Any non-empty text without '/' or '#', which references use as separators."
+    },
+    "areaId": {
+      "type": "string",
+      "pattern": "^(\\.|(?!\\.\\.?(/|$))[^/#]+(/(?!\\.\\.?(/|$))[^/#]+)*)$",
+      "description": "A part of the described system. '.' is the root; otherwise slash-separated segments, none of them '.' or '..'."
+    },
+    "documentRef": {
+      "type": "string",
+      "pattern": "^[^#]+#[^/#]+$",
+      "description": "A document: '<area>#<document id>', for example 'api#component'."
+    },
+    "entityRef": {
+      "type": "string",
+      "pattern": "^[^#]+#[^/#]+/[^/#]+$",
+      "description": "A record in a document: '<area>#<document id>/<entity id>', for example 'api#decisions/one-file'."
+    },
+    "anyRef": {
+      "type": "string",
+      "pattern": "^[^#]+#[^/#]+(/[^/#]+)?$",
+      "description": "A document or a record in one."
+    },
+    "actorRef": {
+      "type": "string",
+      "pattern": "^[^#]+#[^/#]+/[^/#]+$",
+      "description": "A reference to an actor: '<area>#actor/<id>', for example '.#actor/customer'."
+    },
+    "evidenceStatus": {
+      "enum": [
+        "source-verified",
+        "documented",
+        "proposed"
+      ],
+      "description": "source-verified: checked against the system; documented: written down, not checked; proposed: intended, not yet true."
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where in the described system: a file path from its root, a page path of a website, or any locator the producer uses. Informational; the standard never requires it to resolve."
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What at that path: a type, a function, a heading. Free text."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "sourceWithSymbol": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where in the described system: a file path from its root, a page path of a website, or any locator the producer uses. Informational; the standard never requires it to resolve."
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What at that path: a type, a function, a heading. Free text."
+        }
+      },
+      "required": [
+        "path",
+        "symbol"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "link": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An absolute URL."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A locator in the described system (a file path from its root, a page path): something the zspace points at, never part of it. The standard never requires it to resolve."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "required": [
+            "path"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "properties": {
+        "relation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Usually one of: relates-to, depends-on, part-of, affects, implements, verifies, verified-by, supersedes, resolved-by, blocks, documents."
+        },
+        "ref": {
+          "$ref": "#/$defs/anyRef"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A locator in the described system (a file path from its root, a page path): something the zspace points at, never part of it. The standard never requires it to resolve."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "relation"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "ref"
+          ]
+        },
+        {
+          "required": [
+            "path"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/anyRef"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A locator in the described system (a file path from its root, a page path): something the zspace points at, never part of it. The standard never requires it to resolve."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "ref"
+          ]
+        },
+        {
+          "required": [
+            "path"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "origin": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "minLength": 1
+            },
+            "by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "date": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-[A-Za-z0-9._]+-.+$": true
+          }
+        }
+      ],
+      "description": "Where the record came from: a sentence, or who or what asked, when, and where."
+    },
+    "relatedView": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/documentRef"
+        },
+        "relationship": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How the other view relates to this one, in words."
+        }
+      },
+      "required": [
+        "ref",
+        "relationship"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "entityBase": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A short name."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One or two sentences a person reads first."
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The full explanation, as Markdown (paragraphs, lists, bold, inline code, links)."
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the record stands. Each kind lists its usual values."
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "evidenceStatus": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relationship"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "summary"
+      ]
+    },
+    "doc_component": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "component"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceWithSymbol"
+          },
+          "minItems": 1,
+          "description": "What the view was derived from."
+        },
+        "evidenceStatus": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "$schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "responsibility": {
+                "type": "string",
+                "minLength": 1
+              },
+              "area": {
+                "$ref": "#/$defs/areaId",
+                "description": "The area this component is. Required unless external is true."
+              },
+              "diagram": {
+                "$ref": "#/$defs/documentRef",
+                "description": "The component diagram of that area, when it has one."
+              },
+              "external": {
+                "type": "boolean"
+              },
+              "actor": {
+                "$ref": "#/$defs/actorRef",
+                "description": "When this external component or node is an actor: an outside party with goals of its own toward the system."
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "responsibility"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            },
+            "if": {
+              "properties": {
+                "external": {
+                  "const": true
+                }
+              },
+              "required": [
+                "external"
+              ]
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "area"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "diagram"
+                    ]
+                  }
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "area"
+              ],
+              "not": {
+                "required": [
+                  "actor"
+                ]
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "contains",
+                  "depends-on"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "kind",
+              "description"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "description",
+        "sources",
+        "components",
+        "relationships"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_class": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "class"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceWithSymbol"
+          },
+          "minItems": 1,
+          "description": "What the view was derived from."
+        },
+        "evidenceStatus": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "$schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "class",
+                  "record",
+                  "struct",
+                  "interface",
+                  "enum",
+                  "type"
+                ]
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "members": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "external": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "sources",
+              "members"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          },
+          "minItems": 1
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "inherits",
+                  "implements",
+                  "depends-on"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "kind",
+              "description"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "description",
+        "sources",
+        "types",
+        "relationships"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_state": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "state"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceWithSymbol"
+          },
+          "minItems": 1,
+          "description": "What the view was derived from."
+        },
+        "evidenceStatus": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "$schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "machine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "initialState": {
+          "type": "string",
+          "minLength": 1
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "terminal": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "description"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          },
+          "minItems": 1
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "trigger": {
+                "type": "string",
+                "minLength": 1
+              },
+              "guard": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "trigger"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "description",
+        "sources",
+        "machine",
+        "initialState",
+        "states",
+        "transitions",
+        "id"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_deployment": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "deployment"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceWithSymbol"
+          },
+          "minItems": 1,
+          "description": "What the view was derived from."
+        },
+        "evidenceStatus": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "$schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "process",
+                  "host",
+                  "database",
+                  "cache",
+                  "external-service",
+                  "client"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "condition": {
+                "type": "string",
+                "minLength": 1
+              },
+              "actor": {
+                "$ref": "#/$defs/actorRef",
+                "description": "When this external component or node is an actor: an outside party with goals of its own toward the system."
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "description"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            },
+            "if": {
+              "required": [
+                "actor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "client",
+                    "external-service"
+                  ]
+                }
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "deployedTo": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "source",
+              "deployedTo",
+              "description"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          },
+          "minItems": 1
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "hosts",
+                  "routes",
+                  "connects-to"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "kind",
+              "description"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "description",
+        "sources",
+        "nodes",
+        "artifacts",
+        "relationships"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_use-case": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "use-case"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceWithSymbol"
+          },
+          "minItems": 1,
+          "description": "What the view was derived from."
+        },
+        "evidenceStatus": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "$schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/sourceWithSymbol"
+                },
+                "minItems": 1
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "goal": {
+                "type": "string",
+                "minLength": 1
+              },
+              "preconditions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "postconditions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "flow": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "actor": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "action": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/sourceWithSymbol"
+                      },
+                      "minItems": 1
+                    },
+                    "participantKind": {
+                      "enum": [
+                        "actor",
+                        "system"
+                      ]
+                    },
+                    "actorRef": {
+                      "$ref": "#/$defs/actorRef",
+                      "description": "The actor, as a reference to a record of an actor view."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "actor",
+                    "action",
+                    "sources",
+                    "participantKind"
+                  ],
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-[A-Za-z0-9._]+-.+$": true
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "participantKind": {
+                            "const": "actor"
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "actorRef"
+                        ]
+                      },
+                      "else": {
+                        "not": {
+                          "required": [
+                            "actorRef"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "minItems": 1
+              },
+              "alternatives": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "atStep": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "condition": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/sourceWithSymbol"
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "atStep",
+                    "condition",
+                    "outcome",
+                    "sources"
+                  ],
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-[A-Za-z0-9._]+-.+$": true
+                  }
+                },
+                "minItems": 0
+              },
+              "actorRef": {
+                "$ref": "#/$defs/actorRef",
+                "description": "The actor, as a reference to a record of an actor view."
+              },
+              "supportingActors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "actorRef": {
+                      "$ref": "#/$defs/actorRef",
+                      "description": "The actor, as a reference to a record of an actor view."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "actorRef"
+                  ],
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-[A-Za-z0-9._]+-.+$": true
+                  }
+                }
+              },
+              "evidenceStatus": {
+                "$ref": "#/$defs/evidenceStatus"
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The full explanation, as Markdown. A link whose target names a document or record of this zspace is a reference to it."
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "sources",
+              "actor",
+              "goal",
+              "preconditions",
+              "postconditions",
+              "flow",
+              "alternatives",
+              "actorRef"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          },
+          "minItems": 1
+        },
+        "relatedViews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relatedView"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "description",
+        "sources",
+        "entities",
+        "relatedViews"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_user-journey": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "user-journey"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceWithSymbol"
+          },
+          "minItems": 1,
+          "description": "What the view was derived from."
+        },
+        "evidenceStatus": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "$schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/sourceWithSymbol"
+                },
+                "minItems": 1
+              },
+              "persona": {
+                "type": "string",
+                "minLength": 1
+              },
+              "goal": {
+                "type": "string",
+                "minLength": 1
+              },
+              "stages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "context": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "touchpoint": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "action": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/sourceWithSymbol"
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "context",
+                    "touchpoint",
+                    "action",
+                    "outcome",
+                    "sources"
+                  ],
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-[A-Za-z0-9._]+-.+$": true
+                  }
+                },
+                "minItems": 2
+              },
+              "actorRef": {
+                "$ref": "#/$defs/actorRef",
+                "description": "The actor, as a reference to a record of an actor view."
+              },
+              "supportingActors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "actorRef": {
+                      "$ref": "#/$defs/actorRef",
+                      "description": "The actor, as a reference to a record of an actor view."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "actorRef"
+                  ],
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-[A-Za-z0-9._]+-.+$": true
+                  }
+                }
+              },
+              "evidenceStatus": {
+                "$ref": "#/$defs/evidenceStatus"
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The full explanation, as Markdown. A link whose target names a document or record of this zspace is a reference to it."
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "sources",
+              "persona",
+              "goal",
+              "stages",
+              "actorRef"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          },
+          "minItems": 1
+        },
+        "relatedViews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relatedView"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "description",
+        "sources",
+        "entities",
+        "relatedViews"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_capability": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "capability"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceWithSymbol"
+          },
+          "minItems": 1,
+          "description": "What the view was derived from."
+        },
+        "evidenceStatus": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "$schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/sourceWithSymbol"
+                },
+                "minItems": 1
+              },
+              "responsibility": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "symbol": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "symbol"
+                  ],
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-[A-Za-z0-9._]+-.+$": true
+                  }
+                },
+                "minItems": 1
+              },
+              "access": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "evidenceStatus": {
+                "$ref": "#/$defs/evidenceStatus"
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The full explanation, as Markdown. A link whose target names a document or record of this zspace is a reference to it."
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "sources",
+              "responsibility",
+              "operations",
+              "access"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          },
+          "minItems": 1
+        },
+        "relatedViews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relatedView"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "description",
+        "sources",
+        "entities",
+        "relatedViews"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_feature": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "feature"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceWithSymbol"
+          },
+          "minItems": 1,
+          "description": "What the view was derived from."
+        },
+        "evidenceStatus": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "$schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/sourceWithSymbol"
+                },
+                "minItems": 1
+              },
+              "behavior": {
+                "type": "string",
+                "minLength": 1
+              },
+              "outcome": {
+                "type": "string",
+                "minLength": 1
+              },
+              "constraints": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 0
+              },
+              "implementation": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "symbol": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "symbol"
+                  ],
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-[A-Za-z0-9._]+-.+$": true
+                  }
+                },
+                "minItems": 1
+              },
+              "evidenceStatus": {
+                "$ref": "#/$defs/evidenceStatus"
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The full explanation, as Markdown. A link whose target names a document or record of this zspace is a reference to it."
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "sources",
+              "behavior",
+              "outcome",
+              "constraints",
+              "implementation"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          },
+          "minItems": 1
+        },
+        "relatedViews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relatedView"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "description",
+        "sources",
+        "entities",
+        "relatedViews"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_operation": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "operation"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceWithSymbol"
+          },
+          "minItems": 1,
+          "description": "What the view was derived from."
+        },
+        "evidenceStatus": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "$schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/sourceWithSymbol"
+                },
+                "minItems": 1
+              },
+              "entrypoint": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "symbol": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "path",
+                  "symbol"
+                ],
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^x-[A-Za-z0-9._]+-.+$": true
+                }
+              },
+              "action": {
+                "enum": [
+                  "command",
+                  "query"
+                ]
+              },
+              "transport": {
+                "type": "string",
+                "minLength": 1
+              },
+              "authorization": {
+                "type": "string",
+                "minLength": 1
+              },
+              "result": {
+                "type": "string",
+                "minLength": 1
+              },
+              "failures": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 0
+              },
+              "evidenceStatus": {
+                "$ref": "#/$defs/evidenceStatus"
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The full explanation, as Markdown. A link whose target names a document or record of this zspace is a reference to it."
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "sources",
+              "entrypoint",
+              "action",
+              "authorization",
+              "result",
+              "failures"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          },
+          "minItems": 1
+        },
+        "relatedViews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relatedView"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "description",
+        "sources",
+        "entities",
+        "relatedViews"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_actor": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "actor"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceWithSymbol"
+          },
+          "minItems": 1,
+          "description": "Where the system knows about this actor: a role, a claim, a client credential, a webhook sender."
+        },
+        "evidenceStatus": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The name other views show."
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Who they are, in a sentence. Markdown."
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The full explanation, as Markdown. A link whose target names a document or record of this zspace is a reference to it."
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/sourceWithSymbol"
+                },
+                "minItems": 1,
+                "description": "Where the system knows about this actor: a role, a claim, a client credential, a webhook sender."
+              },
+              "evidenceStatus": {
+                "$ref": "#/$defs/evidenceStatus"
+              },
+              "actorKind": {
+                "enum": [
+                  "person",
+                  "external-system",
+                  "agent"
+                ],
+                "description": "A person in a role, an outside system with goals of its own toward this one, or an agent that uses it."
+              },
+              "goals": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "What they want, in their own terms, one per line, as Markdown, linking the views that serve each. Say what they want, not what the system does for them."
+              },
+              "reach": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The channels the evidence shows: an app, an admin page, an API, a webhook. Markdown."
+              },
+              "notToBeConfusedWith": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Who they are easily mistaken for, and the distinction. Markdown."
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "sources",
+              "actorKind"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        },
+        "relatedViews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relatedView"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "description",
+        "sources",
+        "entities",
+        "relatedViews"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_vision": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "vision"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "problem": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audience": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "outcome": {
+                "type": "string",
+                "minLength": 1
+              },
+              "nonGoals": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "successMeasures": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "fundedBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "shutDownWhen": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "problem",
+              "outcome"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_stakeholders": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "stakeholders"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "interest": {
+                "type": "string",
+                "minLength": 1
+              },
+              "influence": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reach": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "role",
+              "interest"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_risks": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "risks"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "likelihood": {
+                "type": "string",
+                "minLength": 1
+              },
+              "impact": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mitigation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "likelihood",
+              "impact"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_roadmap": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "roadmap"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "goals": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/reference"
+                }
+              }
+            },
+            "required": [
+              "target",
+              "goals"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_requirements": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "requirements"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "statement": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              },
+              "acceptanceCriteria": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "priority": {
+                "type": "string",
+                "minLength": 1
+              },
+              "realizedBy": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/reference"
+                }
+              }
+            },
+            "required": [
+              "statement"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_quality-requirements": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "quality-requirements"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "quality": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The quality: availability, latency, capacity, security, privacy, cost and the like."
+              },
+              "requirement": {
+                "type": "string",
+                "minLength": 1
+              },
+              "measuredBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "met": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "quality",
+              "requirement",
+              "measuredBy"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_glossary": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "glossary"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "notToBeConfusedWith": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "aliases": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_backlog": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "backlog"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "priority": {
+                "type": "string",
+                "minLength": 1
+              },
+              "acceptanceCriteria": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "expected": {
+                "type": "string",
+                "minLength": 1
+              },
+              "observed": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reproduction": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "compromise": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cost": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "origin"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_plan": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "plan"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "goal": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/reference"
+                }
+              },
+              "approach": {
+                "type": "string",
+                "minLength": 1
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title"
+                  ],
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-[A-Za-z0-9._]+-.+$": true
+                  }
+                }
+              },
+              "outOfScope": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "goal"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_estimation": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "estimation"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/reference"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "low": {
+                "type": "number"
+              },
+              "likely": {
+                "type": "number"
+              },
+              "high": {
+                "type": "number"
+              },
+              "confidence": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "estimatedBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "subject",
+              "unit",
+              "likely"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_tasks": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "tasks"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "state": {
+                "type": "string",
+                "minLength": 1
+              },
+              "assignee": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^x-[A-Za-z0-9._]+-.+$": true
+                }
+              },
+              "partOf": {
+                "$ref": "#/$defs/reference"
+              },
+              "dependsOn": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Ids of tasks in the same document."
+              },
+              "branch": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pullRequest": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_decisions": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "decisions"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "context": {
+                "type": "string",
+                "minLength": 1
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "consequences": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "title"
+                  ],
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-[A-Za-z0-9._]+-.+$": true
+                  }
+                }
+              },
+              "decision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decidedBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decidedOn": {
+                "type": "string",
+                "minLength": 1
+              },
+              "waitingOn": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Who an open decision waits on."
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/reference"
+                }
+              }
+            },
+            "required": [
+              "status",
+              "context"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_blockers": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "blockers"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "blocked": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/reference"
+                }
+              },
+              "cause": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unblockWhen": {
+                "type": "string",
+                "minLength": 1
+              },
+              "canUnblock": {
+                "type": "string",
+                "minLength": 1
+              },
+              "since": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "blocked",
+              "unblockWhen"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_area": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "area"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              },
+              "boundaries": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "purpose"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_contracts": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "contracts"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "contractType": {
+                "type": "string",
+                "minLength": 1
+              },
+              "consumers": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "guarantees": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "compatibility": {
+                "type": "string",
+                "minLength": 1
+              },
+              "definition": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "contractType"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_verification": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "verification"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "subject": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/reference"
+                }
+              },
+              "criteria": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "symbol": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "command": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-[A-Za-z0-9._]+-.+$": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "criteria",
+              "checks"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_pipeline": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "pipeline"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "trigger": {
+                "type": "string",
+                "minLength": 1
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "blocks": {
+                "type": "string",
+                "minLength": 1
+              },
+              "duration": {
+                "type": "string",
+                "minLength": 1
+              },
+              "notChecked": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "secrets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "trigger",
+              "checks"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_delivery": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "delivery"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "environment": {
+                "type": "string",
+                "minLength": 1
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              },
+              "deployedBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "promotedFrom": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approvals": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "rollback": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "environment",
+              "rollback"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_versions": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "versions"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "versionOf": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string",
+                "minLength": 1
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "version",
+              "versionOf"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_configuration": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "configuration"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "default": {},
+              "sensitive": {
+                "type": "boolean"
+              },
+              "scope": {
+                "type": "string",
+                "minLength": 1
+              },
+              "takesEffect": {
+                "type": "string",
+                "minLength": 1
+              },
+              "validation": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "key",
+              "type",
+              "sensitive"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_observability": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "observability"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "signalType": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "meaning": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dimensions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "access": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retention": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cadence": {
+                "type": "string",
+                "minLength": 1
+              },
+              "excludes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "signalType",
+              "meaning"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_runbooks": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "runbooks"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              },
+              "when": {
+                "type": "string",
+                "minLength": 1
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "verify": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "purpose",
+              "steps"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_limitations": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "limitations"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "impact": {
+                "type": "string",
+                "minLength": 1
+              },
+              "workaround": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "impact"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_contacts": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "contacts"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "responsibleFor": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "channel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "hours": {
+                "type": "string",
+                "minLength": 1
+              },
+              "escalation": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "role",
+              "channel"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_references": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "references"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "citation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "relevance": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "relevance"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "document": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "component",
+                "class",
+                "state",
+                "deployment",
+                "use-case",
+                "user-journey",
+                "capability",
+                "feature",
+                "operation",
+                "actor",
+                "vision",
+                "stakeholders",
+                "risks",
+                "roadmap",
+                "requirements",
+                "quality-requirements",
+                "glossary",
+                "backlog",
+                "plan",
+                "estimation",
+                "tasks",
+                "decisions",
+                "blockers",
+                "area",
+                "contracts",
+                "verification",
+                "pipeline",
+                "delivery",
+                "versions",
+                "configuration",
+                "observability",
+                "runbooks",
+                "limitations",
+                "contacts",
+                "references"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^x-[A-Za-z0-9._]+-.+$"
+            }
+          ],
+          "description": "One of the standard kinds, or x-<your id>-<name> for a kind of your own."
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "component"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_component"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "class"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_class"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "state"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_state"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "deployment"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_deployment"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "use-case"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_use-case"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "user-journey"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_user-journey"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "capability"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_capability"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "feature"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_feature"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "operation"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_operation"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "actor"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_actor"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "vision"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_vision"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "stakeholders"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_stakeholders"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "risks"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_risks"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "roadmap"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_roadmap"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "requirements"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_requirements"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "quality-requirements"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_quality-requirements"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "glossary"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_glossary"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "backlog"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_backlog"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "plan"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_plan"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "estimation"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_estimation"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "tasks"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_tasks"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "decisions"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_decisions"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "blockers"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_blockers"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "area"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_area"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "contracts"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_contracts"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "verification"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_verification"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "pipeline"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_pipeline"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "delivery"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_delivery"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "versions"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_versions"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "configuration"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_configuration"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "observability"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_observability"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "runbooks"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_runbooks"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "limitations"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_limitations"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "contacts"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_contacts"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "references"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_references"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "pattern": "^x-[A-Za-z0-9._]+-.+$"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "title"
+            ]
+          }
+        }
+      ]
+    },
+    "embeddedDocument": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/document"
+        },
+        {
+          "required": [
+            "area"
+          ]
+        }
+      ]
+    },
+    "documentFile": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$",
+          "description": "A relative URI, from this file, of a file that holds one document."
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "documentDirectory": {
+      "type": "object",
+      "properties": {
+        "directory": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$",
+          "description": "A relative path, from this file, of a directory; every .json file below it is one document, at <area>/<document id>.json."
+        }
+      },
+      "required": [
+        "directory"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "zspaceRef": {
+      "type": "string",
+      "pattern": "^[^#]*#[^/#]+$",
+      "description": "A zspace: '<place>#<name>'. The place is where the zspace resides in the source ('.' is the root; left out, the place of the zspace that names it). '#zspace' is the default zspace of a place; any other name is at <place>/.zazzcat-com/zspaces/<name>/zspace.json."
+    },
+    "related": {
+      "type": "object",
+      "properties": {
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An absolute URL: another zspace's entry document, or a website or repository that has one."
+        },
+        "zspace": {
+          "$ref": "#/$defs/zspaceRef"
+        },
+        "relation": {
+          "enum": [
+            "subsidiary",
+            "parent",
+            "sibling",
+            "partner",
+            "same-owner",
+            "service",
+            "source",
+            "other"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "location"
+          ]
+        },
+        {
+          "required": [
+            "zspace"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    }
+  }
+}

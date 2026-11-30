@@ -1,0 +1,110 @@
+{
+  "kind": "configuration",
+  "title": "Family calendar configuration",
+  "entities": [
+    {
+      "id": "accounts-jwks",
+      "title": "Login service public keys",
+      "summary": "The JWKS the app checks sign-in tokens against. Public, the same line every icelander.net app carries.",
+      "key": "ACCOUNTS_JWKS",
+      "type": "string ([vars] in wrangler.jsonc)",
+      "sensitive": false,
+      "scope": "per Worker",
+      "takesEffect": "at deploy",
+      "details": "Without it, or without the ACCOUNTS binding, nobody can sign in (fail closed).",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "wrangler.jsonc"
+        },
+        {
+          "path": "vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        }
+      ]
+    },
+    {
+      "id": "dev-sign-in",
+      "title": "Stand-in sign-in for tests",
+      "summary": "DEV_SIGN_IN=\"true\" turns on /apps/z-calendar/auth/dev, only on a localhost address.",
+      "key": "DEV_SIGN_IN",
+      "type": "string (.dev.vars, never a deployed var)",
+      "sensitive": false,
+      "scope": "local development",
+      "takesEffect": "at startup",
+      "details": "Must be the string \"true\"; wrangler's --var passes a boolean, which the library ignores. Needs --local-upstream localhost:<port>.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "scripts/ci-test.sh"
+        }
+      ]
+    },
+    {
+      "id": "faf-binding",
+      "title": "FAF service binding",
+      "summary": "The service binding to the Worker friends-and-family, entrypoint Internal, which answers dates(viewer, opts) with the family dates that viewer may see.",
+      "key": "FAF",
+      "type": "service binding (services in wrangler.jsonc)",
+      "sensitive": false,
+      "scope": "family-calendar Worker",
+      "takesEffect": "at deploy",
+      "details": "Optional at run time: without it, or when it throws, times out (3 s) or answers nonsense, /api/family-dates says available: false and the client shows a notice. Cloudflare refuses a deploy naming a Worker that does not exist, so friends-and-family deploys first. In the tests, test/faf-mock/ runs in the same wrangler dev under that name.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "services"
+        },
+        {
+          "path": "src/family.js",
+          "symbol": "familyDates"
+        },
+        {
+          "path": "test/faf-mock/index.js",
+          "symbol": "Internal"
+        }
+      ]
+    },
+    {
+      "id": "cloudflare-api-token",
+      "title": "zizd deploy key CLOUDFLARE_API_TOKEN",
+      "summary": "The Cloudflare API token the zizd deploy step deploys with: it applies the D1 migrations and deploys the Worker.",
+      "key": "CLOUDFLARE_API_TOKEN",
+      "type": "string (a deploy_keys config key of the zizd pipeline, in the orchestrator; never in this repository)",
+      "sensitive": true,
+      "scope": "the zizd pipeline's deploy step",
+      "takesEffect": "at deploy",
+      "details": "Named by the deploy step of david-brandt-the-icelander/family-calendar:default (.zazzle/zizd/README.md); the step refuses to run without it. No build-phase step gets it.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/deploy/run.sh"
+        },
+        {
+          "path": ".zazzle/zizd/README.md"
+        }
+      ]
+    },
+    {
+      "id": "cloudflare-account-id",
+      "title": "zizd deploy key CLOUDFLARE_ACCOUNT_ID",
+      "summary": "The Cloudflare account the zizd deploy step deploys to.",
+      "key": "CLOUDFLARE_ACCOUNT_ID",
+      "type": "string (a deploy_keys config key of the zizd pipeline, in the orchestrator; never in this repository)",
+      "sensitive": false,
+      "scope": "the zizd pipeline's deploy step",
+      "takesEffect": "at deploy",
+      "details": "Named by the deploy step of david-brandt-the-icelander/family-calendar:default (.zazzle/zizd/README.md); the step refuses to run without it. No build-phase step gets it.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/deploy/run.sh"
+        },
+        {
+          "path": ".zazzle/zizd/README.md"
+        }
+      ]
+    }
+  ]
+}

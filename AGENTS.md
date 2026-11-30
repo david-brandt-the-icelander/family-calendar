@@ -19,13 +19,18 @@ Run the tests with `scripts/ci-test.sh` (unit tests, the vendored-library check,
 
 The approved look of the client, and the calendar import, are in `design/README.md`, with a picture of every screen in `design/screens/`. Build `public/` to it; the `.dc.html` files under `design/source/` are mockups for reference, not code to copy, and nothing in `design/` is served.
 
-## Architecture diagrams and knowledge files
+## The zspace: this repository's description of itself
 
-Each folder documents itself in a `.dev/` directory next to its code, as JSON following the skills in `Meta/Agents/Skills/` and the knowledge catalogue in `Meta/Agents/Knowledge/` (human-assisted software development). Read a folder's `.dev` files before changing it. Diagrams: a component diagram for a cohesive folder, a deployment diagram for what deploys on its own (the repository root). Intent, constraints, decisions, backlog, configuration and the rest are knowledge files written with `describe-knowledge`. Wanted work is a `backlog` item, and a question only the owner can answer is a `decisions` record with `status: open`. Every actor a diagram names has a file in `Actors/`. Update the `.dev` files in the same commit as the code they describe, and before finishing run, from the repository root with the `jsonschema` package installed:
+The repository documents itself in its zspace, `.zazzcat-com/zspace.json`, in the directory form: one document per file, at `.zazzcat-com/parts/<id>.json` (there is one area, the root; a state diagram's file is its machine's name). The format is the zspace metadata standard (<https://github.com/david-brandt-the-icelander/cyberspace-explorer>, `docs/standard/`), and its JSON Schema is `Meta/Agents/Zspace/zspace.schema.json`.
+
+- Read the documents before changing the code they describe. Update them in the same commit as the code, and delete one that stops applying.
+- What the system does and offers goes in views (`use-case`, `user-journey`, `capability`, `feature`, `operation`); how it is built in `component`, `class`, `state` and `deployment`; who uses it in the `actor` view. What it intends, promises and needs (backlog, decisions, configuration, plan and the rest) goes in knowledge documents. Wanted work is a `backlog` record, and a question only the owner can answer is a `decisions` record with `status: open`.
+- Actors are records of the `actor` view, and other documents refer to them (`.#actor/household-admin`). References are `<area>#<document>[/<record>]`; a path to this repository's own files is a locator.
+- Your own fields are `x-<id>-<name>`; nothing else outside the standard's names is allowed.
+- Before finishing, run the checker from the repository root, with the `jsonschema` package installed:
 
 ```bash
-python3 Meta/Agents/Skills/validate_diagrams.py
-python3 Meta/Agents/Knowledge/validate_knowledge.py
+python3 Meta/Agents/Zspace/check.py .zazzcat-com/zspace.json
 ```
 
-The skills and the catalogue come from <https://github.com/david-brandt-the-icelander/human-assisted-software-development> (`Agents/Skills` and `Agents/Knowledge`). Change them there and copy them here.
+The skills, the knowledge rules, the fictional example and the checker in `Meta/Agents/` come from <https://github.com/david-brandt-the-icelander/human-assisted-software-development> (`Agents/Skills`, `Agents/Knowledge`, `Agents/Examples`, `Agents/Zspace`). Change them there and copy them here.

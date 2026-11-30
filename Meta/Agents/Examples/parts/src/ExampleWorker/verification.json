@@ -1,0 +1,27 @@
+{
+  "kind": "verification",
+  "title": "Example worker verification",
+  "description": "Fictional example of the Example Scheduler, a made-up job scheduler; not a description of any real system.",
+  "entities": [
+    {
+      "id": "once-per-slot",
+      "title": "Once per slot",
+      "summary": "A slot never runs twice, even with two workers.",
+      "subject": [
+        {
+          "ref": "src/ExampleWorker#feature"
+        }
+      ],
+      "criteria": [
+        "Two workers started together run each slot once"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "src/ExampleWorker/WorkerTests.cs",
+          "symbol": "WorkerTests.TwoWorkersRunEachSlotOnce"
+        }
+      ]
+    }
+  ]
+}

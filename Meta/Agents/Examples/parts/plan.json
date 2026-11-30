@@ -1,0 +1,35 @@
+{
+  "kind": "plan",
+  "title": "Example Scheduler plans",
+  "description": "Fictional example of the Example Scheduler, a made-up job scheduler; not a description of any real system.",
+  "entities": [
+    {
+      "id": "alarms",
+      "title": "Failure alarms",
+      "summary": "Deliver alarms on failed runs before run history.",
+      "goal": "Every failed run reaches the operator on duty.",
+      "status": "in-progress",
+      "scope": [
+        {
+          "ref": "src/ExampleWorker#backlog/failure-alarm"
+        }
+      ],
+      "approach": "Emit a failure event from the worker and let the existing alerting service page on it.",
+      "steps": [
+        {
+          "id": "event",
+          "title": "Emit run-failed events",
+          "status": "done"
+        },
+        {
+          "id": "rule",
+          "title": "Add the alert rule",
+          "status": "todo"
+        }
+      ],
+      "outOfScope": [
+        "Alarm suppression"
+      ]
+    }
+  ]
+}

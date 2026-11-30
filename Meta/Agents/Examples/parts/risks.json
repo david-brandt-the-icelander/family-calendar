@@ -1,0 +1,23 @@
+{
+  "kind": "risks",
+  "title": "Example Scheduler risks",
+  "description": "Fictional example of the Example Scheduler, a made-up job scheduler; not a description of any real system.",
+  "entities": [
+    {
+      "id": "double-run",
+      "title": "A job runs twice in one slot",
+      "summary": "Two workers claim the same slot after a network partition.",
+      "likelihood": "low",
+      "impact": "high: some jobs send invoices",
+      "status": "mitigated",
+      "mitigation": "Slots are claimed with a lease in the database; a second claim fails.",
+      "owner": "Platform team",
+      "relationships": [
+        {
+          "ref": "src/ExampleWorker#backlog/lease-renewal",
+          "relation": "relates-to"
+        }
+      ]
+    }
+  ]
+}

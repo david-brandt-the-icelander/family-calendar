@@ -212,7 +212,7 @@ fixture file, sees the review table, imports, and finds the schedule in the week
 
 ## What the API needs
 
-The design needs these changes. They are listed as items in `.dev/backlog.json` (`redesign-client`,
+The design needs these changes. They are listed as records in the `backlog` document of the zspace (`.zazzcat-com/parts/backlog.json`) (`redesign-client`,
 `occurrence-status`, `person-colours`, `ics-import`, `invite-preview`).
 
 1. **Occurrences carry their status.** `expand()` currently drops cancelled dates and doesn't say an

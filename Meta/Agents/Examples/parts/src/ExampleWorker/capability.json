@@ -1,0 +1,45 @@
+{
+  "kind": "capability",
+  "title": "Example worker capabilities",
+  "description": "Fictional example; not a description of this repository.",
+  "sources": [
+    {
+      "path": "src/ExampleWorker/Worker.cs",
+      "symbol": "ExampleWorker.Worker"
+    }
+  ],
+  "entities": [
+    {
+      "id": "job-execution",
+      "name": "Job execution",
+      "description": "Runs queued jobs.",
+      "sources": [
+        {
+          "path": "src/ExampleWorker/Worker.cs",
+          "symbol": "ExampleWorker.Worker.RunAsync"
+        }
+      ],
+      "responsibility": "Takes jobs from the queue, runs each once and records the outcome.",
+      "operations": [
+        {
+          "path": "src/ExampleWorker/Worker.cs",
+          "symbol": "ExampleWorker.Worker.RunAsync"
+        }
+      ],
+      "access": [
+        "Operators may submit jobs.",
+        "Only the worker runs them."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "src/ExampleWorker#feature",
+      "relationship": "The behavior this capability offers."
+    },
+    {
+      "ref": "src/ExampleWorker#operation",
+      "relationship": "The operations through which the capability is reached."
+    }
+  ]
+}

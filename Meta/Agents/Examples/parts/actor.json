@@ -1,0 +1,80 @@
+{
+  "kind": "actor",
+  "title": "Actors",
+  "description": "The people and outside systems this system is for.",
+  "sources": [
+    {
+      "path": "src/ExampleWorker/Alerts/AlertSender.cs",
+      "symbol": "ExampleWorker.Alerts.AlertSender"
+    },
+    {
+      "path": "src/ExampleWorker/Authorization/Roles.cs",
+      "symbol": "ExampleWorker.Authorization.Roles.Operator"
+    },
+    {
+      "path": "src/ExampleWorker/Admin/OperatorController.cs",
+      "symbol": "ExampleWorker.Admin.OperatorController"
+    }
+  ],
+  "entities": [
+    {
+      "id": "example-alerting-service",
+      "name": "Example alerting service",
+      "description": "External system.",
+      "sources": [
+        {
+          "path": "src/ExampleWorker/Alerts/AlertSender.cs",
+          "symbol": "ExampleWorker.Alerts.AlertSender"
+        }
+      ],
+      "actorKind": "external-system",
+      "goals": [
+        "To be told when a message has failed more often than allowed ([use cases](src/ExampleWorker#use-case), entity `replay-message`)."
+      ],
+      "details": "Evidence: `src/ExampleWorker/Alerts/AlertSender.cs` (`ExampleWorker.Alerts.AlertSender` posts to the service's webhook)",
+      "reach": [
+        "It receives a webhook the worker sends; it never calls the worker."
+      ],
+      "notToBeConfusedWith": [
+        "The [example operator](.#actor/example-operator), a person who reads the same failures on the admin pages."
+      ]
+    },
+    {
+      "id": "example-operator",
+      "name": "Example operator",
+      "description": "Person in a role.",
+      "sources": [
+        {
+          "path": "src/ExampleWorker/Authorization/Roles.cs",
+          "symbol": "ExampleWorker.Authorization.Roles.Operator"
+        },
+        {
+          "path": "src/ExampleWorker/Admin/OperatorController.cs",
+          "symbol": "ExampleWorker.Admin.OperatorController"
+        }
+      ],
+      "actorKind": "person",
+      "goals": [
+        "To see which messages are pending and how long they have waited ([features](src/ExampleWorker#feature), entity `queue-overview`).",
+        "To retry or discard a message that keeps failing ([use cases](src/ExampleWorker#use-case), entity `replay-message`)."
+      ],
+      "details": "Evidence: `src/ExampleWorker/Authorization/Roles.cs` (`ExampleWorker.Authorization.Roles.Operator`), `src/ExampleWorker/Admin/OperatorController.cs` (`ExampleWorker.Admin.OperatorController`)",
+      "reach": [
+        "The admin pages served by `src/ExampleWorker/Admin`, signed in with the operator role. There is no API for operators; the one API client is the [example scheduler](.#actor/example-scheduler)."
+      ],
+      "notToBeConfusedWith": [
+        "The [example scheduler](.#actor/example-scheduler), an external system that submits messages over the API. An operator never submits a message; the code distinguishes the two by the operator role on the one hand and a client credential on the other."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "src/ExampleWorker#use-case",
+      "relationship": "Serves this actor."
+    },
+    {
+      "ref": "src/ExampleWorker#feature",
+      "relationship": "Serves this actor."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://zazzcat.com/pearls/zspace/1/draft/6/zspace.schema.json",
+  "zspace": 1,
+  "draft": 6,
+  "name": "Example worker",
+  "description": "A fictional job scheduler's worker, used by the skills as their example; not a description of any real system.",
+  "documents": {
+    "directory": "parts"
+  }
+}

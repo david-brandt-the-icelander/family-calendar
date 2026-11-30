@@ -1,0 +1,23 @@
+{
+  "kind": "roadmap",
+  "title": "Example Scheduler roadmap",
+  "description": "Fictional example of the Example Scheduler, a made-up job scheduler; not a description of any real system.",
+  "entities": [
+    {
+      "id": "m1",
+      "title": "Every job reports its outcome",
+      "summary": "Alarms reach the operator for every failed run.",
+      "target": "2027-Q1",
+      "goals": [
+        "Failure alarms",
+        "A run history page"
+      ],
+      "status": "planned",
+      "items": [
+        {
+          "ref": "src/ExampleWorker#backlog/failure-alarm"
+        }
+      ]
+    }
+  ]
+}

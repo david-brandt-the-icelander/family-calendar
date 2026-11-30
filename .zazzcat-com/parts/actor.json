@@ -1,0 +1,94 @@
+{
+  "kind": "actor",
+  "title": "Actors",
+  "description": "The people and outside systems this system is for.",
+  "sources": [
+    {
+      "path": "migrations/0001_init.sql",
+      "symbol": "members.role = 'admin'"
+    },
+    {
+      "path": "src/households.js",
+      "symbol": "createHouseholdFor"
+    },
+    {
+      "path": "src/schedules.js",
+      "symbol": "mayEdit"
+    },
+    {
+      "path": "migrations/0001_init.sql",
+      "symbol": "members"
+    },
+    {
+      "path": "src/index.js",
+      "symbol": "route"
+    },
+    {
+      "path": "src/schedules.js",
+      "symbol": "mayEdit"
+    }
+  ],
+  "entities": [
+    {
+      "id": "household-admin",
+      "name": "Household admin",
+      "description": "Person in a role.",
+      "sources": [
+        {
+          "path": "migrations/0001_init.sql",
+          "symbol": "members.role = 'admin'"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "createHouseholdFor"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "mayEdit"
+        }
+      ],
+      "actorKind": "person",
+      "goals": [
+        "To have a household made for them the first time they open the calendar, and to bring the rest of the family in with an invite link.",
+        "To fix anyone's schedule, and to remove somebody who should not be there."
+      ],
+      "details": "Evidence: `migrations/0001_init.sql` (`members.role = 'admin'`), `src/households.js` (`createHouseholdFor`, `createInvite`, `removeMember`), `src/schedules.js` (`mayEdit`)",
+      "reach": [
+        "The same browser app as a [household member](.#actor/household-member). The first person in a household is its admin, and a household always keeps one."
+      ]
+    },
+    {
+      "id": "household-member",
+      "name": "Household member",
+      "description": "Person in a role.",
+      "sources": [
+        {
+          "path": "migrations/0001_init.sql",
+          "symbol": "members"
+        },
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "mayEdit"
+        }
+      ],
+      "actorKind": "person",
+      "goals": [
+        "To sign in with the Google account they use everywhere on icelander.net, and land in their household.",
+        "To keep their own weekly schedules (work, school, a lesson) and those of children who have no sign-in, and see everyone's together or one person's at a time.",
+        "To leave a household."
+      ],
+      "details": "Evidence: `migrations/0001_init.sql` (`members`, role `member` or `admin`), `src/index.js` (`route`: a user from `auth.currentUser`, then `myHouseholds`), `src/schedules.js` (`mayEdit`)",
+      "reach": [
+        "A browser, usually a phone, at icelander.net/apps/z-calendar."
+      ],
+      "notToBeConfusedWith": [
+        "[Household admin](.#actor/household-admin): a member who also renames the household, invites and removes people, and edits anyone's schedules."
+      ]
+    }
+  ],
+  "relatedViews": []
+}

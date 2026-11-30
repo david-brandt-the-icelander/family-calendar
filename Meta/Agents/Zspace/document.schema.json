@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zazzcat.com/pearls/zspace/1/draft/6/document.schema.json",
+  "title": "zspace document",
+  "description": "One document of a zspace, as kept in a file of its own. Its area and id may be left out; they are then those of its place in a directory.",
+  "$ref": "zspace.schema.json#/$defs/document"
+}

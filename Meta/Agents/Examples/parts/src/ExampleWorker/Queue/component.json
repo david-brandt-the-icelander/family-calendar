@@ -1,0 +1,33 @@
+{
+  "kind": "component",
+  "title": "Example queue adapter component diagram",
+  "description": "Fictional example; not a description of this repository.",
+  "sources": [
+    {
+      "path": "src/ExampleWorker/Queue/QueueClient.cs",
+      "symbol": "ExampleWorker.Queue.QueueClient"
+    }
+  ],
+  "components": [
+    {
+      "id": "client",
+      "name": "Queue client",
+      "responsibility": "Polls the broker and hands pending messages to the worker.",
+      "area": "src/ExampleWorker/Queue"
+    },
+    {
+      "id": "broker",
+      "name": "Message broker",
+      "responsibility": "Holds pending messages between producers and the worker.",
+      "external": true
+    }
+  ],
+  "relationships": [
+    {
+      "from": "client",
+      "to": "broker",
+      "kind": "depends-on",
+      "description": "Polls it for pending messages."
+    }
+  ]
+}
