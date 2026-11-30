@@ -22,6 +22,10 @@
     {
       "path": "src/family.js",
       "symbol": "familyDates"
+    },
+    {
+      "path": "src/prefs.js",
+      "symbol": "getPrefs"
     }
   ],
   "components": [
@@ -29,13 +33,13 @@
       "id": "worker",
       "name": "Calendar Worker (index.js)",
       "area": "src",
-      "responsibility": "Routes /calendar: the library's auth routes, invites, the JSON API and the static client."
+      "responsibility": "Routes /apps/z-calendar: the library's sign-in routes, invite links, the JSON API and the static client; answers the old addresses (/calendar, /apps/calendar) with a 301."
     },
     {
       "id": "auth",
       "name": "icelander-auth (vendor)",
       "area": "vendor/icelander-auth",
-      "responsibility": "The app side of the one sign-in: state cookie, token check, redeem and live session lookup through the ACCOUNTS binding."
+      "responsibility": "The app side of the one sign-in, vendored and never edited here: sign-in and callback routes, the session cookie and the current user, through the ACCOUNTS binding and ACCOUNTS_JWKS; the stand-in sign-in on a local host."
     },
     {
       "id": "households",
@@ -59,7 +63,7 @@
       "id": "client",
       "name": "Client",
       "area": "public",
-      "responsibility": "Week view with person filter, schedule editor, household screen; Icelandic and English, light only."
+      "responsibility": "Week view with a person filter, Upcoming, the schedule editor and the household screen, with family dates and their filters; Icelandic and English, light only."
     },
     {
       "id": "family",
@@ -83,7 +87,7 @@
       "id": "db",
       "name": "D1 database",
       "external": true,
-      "responsibility": "households, members, invites, people, schedules, schedule_rules, schedule_exceptions."
+      "responsibility": "households, members, invites, people, schedules, schedule_rules, schedule_exceptions, and user_prefs."
     },
     {
       "id": "faf",
@@ -164,6 +168,12 @@
       "to": "db",
       "kind": "depends-on",
       "description": "user_prefs, by user id."
+    },
+    {
+      "from": "schedules",
+      "to": "households",
+      "kind": "depends-on",
+      "description": "members(): signed-in people are schedule owners."
     }
   ]
 }

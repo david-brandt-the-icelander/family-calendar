@@ -1,46 +1,50 @@
 {
   "kind": "actor",
   "title": "Actors",
-  "description": "The people and outside systems this system is for.",
+  "description": "The people the calendar is for: everyone signed in to a household, and the admin among them.",
   "sources": [
     {
       "path": "migrations/0001_init.sql",
-      "symbol": "members.role = 'admin'"
+      "symbol": "members.role"
     },
     {
       "path": "src/households.js",
       "symbol": "createHouseholdFor"
     },
     {
-      "path": "src/schedules.js",
-      "symbol": "mayEdit"
+      "path": "src/households.js",
+      "symbol": "removeMember"
     },
     {
-      "path": "migrations/0001_init.sql",
-      "symbol": "members"
+      "path": "src/schedules.js",
+      "symbol": "mayEdit"
     },
     {
       "path": "src/index.js",
       "symbol": "route"
-    },
-    {
-      "path": "src/schedules.js",
-      "symbol": "mayEdit"
     }
   ],
   "entities": [
     {
       "id": "household-admin",
       "name": "Household admin",
-      "description": "Person in a role.",
+      "description": "A household member with the `admin` role: whoever opened the calendar first and so had the household made for them, and anyone else an admin has made one.",
       "sources": [
         {
           "path": "migrations/0001_init.sql",
-          "symbol": "members.role = 'admin'"
+          "symbol": "members.role"
         },
         {
           "path": "src/households.js",
           "symbol": "createHouseholdFor"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "removeMember"
+        },
+        {
+          "path": "src/index.js",
+          "symbol": "route"
         },
         {
           "path": "src/schedules.js",
@@ -49,18 +53,21 @@
       ],
       "actorKind": "person",
       "goals": [
-        "To have a household made for them the first time they open the calendar, and to bring the rest of the family in with an invite link.",
-        "To fix anyone's schedule, and to remove somebody who should not be there."
+        "To start a household the first time they open the calendar and [bring the rest of the family in](.#use-case/bring-someone-in) ([the journey](.#user-journey/start-a-household)).",
+        "To name the household, [fix anyone's schedule](.#feature/weekly-schedules), and [remove somebody](.#operation/remove-member) who should not be there."
       ],
-      "details": "Evidence: `migrations/0001_init.sql` (`members.role = 'admin'`), `src/households.js` (`createHouseholdFor`, `createInvite`, `removeMember`), `src/schedules.js` (`mayEdit`)",
+      "details": "`migrations/0001_init.sql` allows `admin` and `member` in `members.role`. `createHouseholdFor` (`src/households.js`) makes the first person an admin; `src/index.js` (`route`) lets only an admin rename the household and list, create or revoke invites; `removeMember` lets an admin remove anyone else and refuses to remove the last admin (409 `last_admin`); `mayEdit` (`src/schedules.js`) lets an admin change anyone's schedules. Nothing in the API makes another member an admin.",
       "reach": [
-        "The same browser app as a [household member](.#actor/household-member). The first person in a household is its admin, and a household always keeps one."
+        "The same browser app as a [household member](.#actor/household-member), at icelander.net/apps/z-calendar: the Household screen holds what only an admin can do."
+      ],
+      "notToBeConfusedWith": [
+        "[Household member](.#actor/household-member): the code distinguishes the two only by `members.role`; an admin is also a member, with every member's goals."
       ]
     },
     {
       "id": "household-member",
       "name": "Household member",
-      "description": "Person in a role.",
+      "description": "Anyone signed in through icelander.net who belongs to a household, as `member` or `admin`.",
       "sources": [
         {
           "path": "migrations/0001_init.sql",
@@ -77,18 +84,28 @@
       ],
       "actorKind": "person",
       "goals": [
-        "To sign in with the Google account they use everywhere on icelander.net, and land in their household.",
-        "To keep their own weekly schedules (work, school, a lesson) and those of children who have no sign-in, and see everyone's together or one person's at a time.",
-        "To leave a household."
+        "To sign in with the icelander.net sign-in they use elsewhere and land in their household, by an invite link if somebody [brought them in](.#use-case/bring-someone-in).",
+        "To [keep their own weekly schedules](.#use-case/keep-a-schedule) and those of children who have no sign-in, and see [everyone's week together or one person's](.#feature/week-agenda).",
+        "To see the [family dates](.#feature/family-dates) friends-and-family lets them see, in the week and [coming up](.#feature/upcoming).",
+        "To [leave a household](.#operation/remove-member)."
       ],
-      "details": "Evidence: `migrations/0001_init.sql` (`members`, role `member` or `admin`), `src/index.js` (`route`: a user from `auth.currentUser`, then `myHouseholds`), `src/schedules.js` (`mayEdit`)",
+      "details": "`members` (`migrations/0001_init.sql`) holds one row per signed-in person per household. `route` (`src/index.js`) asks the login service for the user, makes a household for anyone who has none, and scopes every call to one of theirs; `mayEdit` (`src/schedules.js`) lets a member change their own schedules and those of dependants. Dependants (`people`) have no sign-in and never use the calendar themselves: they are data, not actors.",
       "reach": [
-        "A browser, usually a phone, at icelander.net/apps/z-calendar."
+        "A browser, a phone or a computer, at icelander.net/apps/z-calendar (the old addresses redirect there)."
       ],
       "notToBeConfusedWith": [
         "[Household admin](.#actor/household-admin): a member who also renames the household, invites and removes people, and edits anyone's schedules."
       ]
     }
   ],
-  "relatedViews": []
+  "relatedViews": [
+    {
+      "ref": ".#use-case",
+      "relationship": "The use cases these actors pursue."
+    },
+    {
+      "ref": ".#user-journey",
+      "relationship": "The journey of an admin starting a household."
+    }
+  ]
 }

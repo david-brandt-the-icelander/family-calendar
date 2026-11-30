@@ -1,0 +1,119 @@
+{
+  "kind": "user-journey",
+  "title": "Family calendar journeys",
+  "description": "A family starting to use the calendar together.",
+  "sources": [
+    {
+      "path": "test/ui/calendar.spec.js",
+      "symbol": "a household: schedule, week, invite, a second person joins"
+    },
+    {
+      "path": "README.md",
+      "symbol": "How it works"
+    }
+  ],
+  "evidenceStatus": "source-verified",
+  "entities": [
+    {
+      "id": "start-a-household",
+      "name": "Start a household",
+      "description": "The first person in a family opens the calendar, puts in a schedule and brings somebody else in.",
+      "sources": [
+        {
+          "path": "test/ui/calendar.spec.js",
+          "symbol": "a household: schedule, week, invite, a second person joins"
+        },
+        {
+          "path": "README.md",
+          "symbol": "How it works"
+        }
+      ],
+      "persona": "Household admin",
+      "actorRef": ".#actor/household-admin",
+      "goal": "The family's weekly schedules in one place that everyone in it can see.",
+      "stages": [
+        {
+          "id": "first-visit",
+          "context": "Opens the calendar for the first time.",
+          "touchpoint": "The sign-in page, then the week",
+          "action": "Signs in through icelander.net.",
+          "outcome": "A household of their own with them as admin; an empty week.",
+          "sources": [
+            {
+              "path": "public/app.js",
+              "symbol": "signedOut"
+            },
+            {
+              "path": "src/households.js",
+              "symbol": "createHouseholdFor"
+            }
+          ]
+        },
+        {
+          "id": "schedules",
+          "context": "Has commitments, and children without a sign-in.",
+          "touchpoint": "Schedules screen",
+          "action": "Adds dependants and schedules with their weekly times.",
+          "outcome": "The schedules show on their days in the week.",
+          "sources": [
+            {
+              "path": "public/app.js",
+              "symbol": "schedulesView"
+            },
+            {
+              "path": "test/ui/calendar.spec.js",
+              "symbol": "a household: schedule, week, invite, a second person joins"
+            }
+          ]
+        },
+        {
+          "id": "invite",
+          "context": "Wants a partner or relative to share it.",
+          "touchpoint": "Household screen, then whatever channel they use to pass the link on",
+          "action": "Makes an invite link and sends it.",
+          "outcome": "A link that lets one person in within a week.",
+          "sources": [
+            {
+              "path": "public/app.js",
+              "symbol": "householdView"
+            },
+            {
+              "path": "src/households.js",
+              "symbol": "createInvite"
+            }
+          ]
+        },
+        {
+          "id": "together",
+          "context": "The other person has followed the link and signed in.",
+          "touchpoint": "The week",
+          "action": "Both look at the week, everyone's or one person's.",
+          "outcome": "The household sees the same schedules.",
+          "sources": [
+            {
+              "path": "src/households.js",
+              "symbol": "acceptInvite"
+            },
+            {
+              "path": "test/ui/calendar.spec.js",
+              "symbol": "a household: schedule, week, invite, a second person joins"
+            }
+          ]
+        }
+      ],
+      "supportingActors": [
+        {
+          "name": "Household member",
+          "actorRef": ".#actor/household-member"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": ".#use-case",
+      "relationship": "The use cases behind its stages."
+    }
+  ]
+}

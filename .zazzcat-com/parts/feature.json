@@ -1,0 +1,317 @@
+{
+  "kind": "feature",
+  "title": "Family calendar features",
+  "description": "What the calendar offers a household today.",
+  "sources": [
+    {
+      "path": "src/index.js",
+      "symbol": "route"
+    },
+    {
+      "path": "public/app.js",
+      "symbol": "render"
+    }
+  ],
+  "evidenceStatus": "source-verified",
+  "entities": [
+    {
+      "id": "weekly-schedules",
+      "name": "Weekly schedules",
+      "description": "Recurring commitments with alternating weeks and per-date exceptions.",
+      "sources": [
+        {
+          "path": "src/expand.js",
+          "symbol": "expand"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "putRules"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "addException"
+        },
+        {
+          "path": "public/app.js",
+          "symbol": "scheduleCard"
+        }
+      ],
+      "behavior": "A schedule belongs to one person and has a title, a kind (work, school, activity, other), optional valid-from and valid-until dates and a weekly pattern of weekday, start and end, each row every 1 to 8 weeks from an anchor week. On a date, a cancel removes everything, a move replaces the pattern's times, and an add puts in an extra occurrence. Occurrences are worked out for the dates asked for and never stored.",
+      "outcome": "Work, school and lessons are entered once and appear on every week they apply to, holidays and swaps included.",
+      "constraints": [
+        "At most 50 rules per schedule.",
+        "Times are HH:MM wall-clock in the schedule's time zone; nothing converts between zones.",
+        "A cancel on a date also removes that date's added occurrences.",
+        "A schedule's owner cannot be changed.",
+        "Cancelled occurrences are not returned (see [occurrence-status](.#backlog/occurrence-status))."
+      ],
+      "implementation": [
+        {
+          "path": "src/expand.js",
+          "symbol": "expand"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "putRules"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "addException"
+        },
+        {
+          "path": "public/app.js",
+          "symbol": "scheduleCard"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "week-agenda",
+      "name": "The week",
+      "description": "Everyone's week, or chosen people's.",
+      "sources": [
+        {
+          "path": "src/schedules.js",
+          "symbol": "agenda"
+        },
+        {
+          "path": "public/app.js",
+          "symbol": "weekView"
+        }
+      ],
+      "behavior": "The client shows Monday to Sunday with each person's occurrences in their colour and the family dates of those days as all-day items; chips pick everyone or some people, and the week moves back, forward and to today.",
+      "outcome": "The household sees who is where, all together or one person at a time.",
+      "constraints": [
+        "The API returns at most 62 days at a time.",
+        "Every member sees every schedule in the household ([no hidden schedules](.#decisions/no-hidden-schedules)).",
+        "The client shows only the first household ([open decision](.#decisions/several-households))."
+      ],
+      "implementation": [
+        {
+          "path": "src/schedules.js",
+          "symbol": "agenda"
+        },
+        {
+          "path": "public/app.js",
+          "symbol": "weekView"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "households-and-invites",
+      "name": "Households and invite links",
+      "description": "A household of one on the first visit, and single-use links to bring others in.",
+      "sources": [
+        {
+          "path": "src/households.js",
+          "symbol": "createHouseholdFor"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "createInvite"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "acceptInvite"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "dropEmptyOwnHouseholds"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "removeMember"
+        },
+        {
+          "path": "public/app.js",
+          "symbol": "householdView"
+        }
+      ],
+      "behavior": "The first API call somebody makes creates a household with them as its admin. An admin makes invite links that let one person in, as a member, within seven days. Following one while owning a household that holds nothing else removes that empty household. A member may leave, an admin may remove others, and leaving takes the person's own schedules with them.",
+      "outcome": "A family shares one household without anybody setting one up by hand.",
+      "constraints": [
+        "An invite is single use and expires after 7 days.",
+        "A household always keeps at least one admin.",
+        "Nothing makes a member an admin.",
+        "Invites are links the admin passes on; nothing sends them ([email-invites](.#backlog/email-invites))."
+      ],
+      "implementation": [
+        {
+          "path": "src/households.js",
+          "symbol": "createHouseholdFor"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "createInvite"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "acceptInvite"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "dropEmptyOwnHouseholds"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "removeMember"
+        },
+        {
+          "path": "public/app.js",
+          "symbol": "householdView"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "family-dates",
+      "name": "Family dates",
+      "description": "Birthdays, anniversaries, death dates, events and pets from friends-and-family.",
+      "sources": [
+        {
+          "path": "src/family.js",
+          "symbol": "familyDates"
+        },
+        {
+          "path": "src/family.js",
+          "symbol": "cleanDate"
+        },
+        {
+          "path": "public/app.js",
+          "symbol": "familyFilters"
+        }
+      ],
+      "behavior": "The calendar asks friends-and-family, through the FAF binding, for the dates the viewer may see, and shows them as all-day items with an icon, an age or years count when the year is known, and a link to the person's page. Type checkboxes and circle chips filter them.",
+      "outcome": "The family's dates are beside the schedules without being copied into the calendar.",
+      "constraints": [
+        "Nothing about these people is stored here.",
+        "Links only to icelander.net.",
+        "At most 5000 rows are taken from an answer.",
+        "If friends-and-family is missing, throws, takes over 3 seconds or answers nonsense, the calendar works and shows a notice."
+      ],
+      "implementation": [
+        {
+          "path": "src/family.js",
+          "symbol": "familyDates"
+        },
+        {
+          "path": "src/family.js",
+          "symbol": "cleanDate"
+        },
+        {
+          "path": "public/app.js",
+          "symbol": "familyFilters"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "upcoming",
+      "name": "Upcoming",
+      "description": "Family dates from today on, optionally with schedules.",
+      "sources": [
+        {
+          "path": "public/app.js",
+          "symbol": "upcomingView"
+        },
+        {
+          "path": "src/prefs.js",
+          "symbol": "cleanPrefs"
+        }
+      ],
+      "behavior": "The Upcoming screen lists family dates from today for one month, three months, a year or all time, grouped by month, with the same filters as the week, and the schedules too for one or three months when asked. The range and filters are the person's own and are kept for them.",
+      "outcome": "A person sees what is coming without paging through weeks, on any device.",
+      "constraints": [
+        "Schedules only for one or three months.",
+        "Preferences are per person, not per household."
+      ],
+      "implementation": [
+        {
+          "path": "public/app.js",
+          "symbol": "upcomingView"
+        },
+        {
+          "path": "src/prefs.js",
+          "symbol": "cleanPrefs"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "old-addresses",
+      "name": "Old addresses redirect",
+      "description": "Links and bookmarks to the calendar's earlier homes still work.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        }
+      ],
+      "behavior": "/calendar* and /apps/calendar* answer a 301 to the same path and query under /apps/z-calendar, for GET and HEAD; other methods get 405.",
+      "outcome": "Old invite links and bookmarks land in the right place.",
+      "constraints": [
+        "Nothing that writes is repeated at the new address.",
+        "Sessions made at the old addresses are not sent to the new path; people sign in again."
+      ],
+      "implementation": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "Decided in [move-to-z-calendar](.#decisions/move-to-z-calendar)."
+    },
+    {
+      "id": "languages",
+      "name": "Icelandic and English, light only",
+      "description": "The client speaks Icelandic or English and has one light look.",
+      "sources": [
+        {
+          "path": "public/app.js",
+          "symbol": "lang"
+        },
+        {
+          "path": "public/i18n.js",
+          "symbol": "STRINGS"
+        },
+        {
+          "path": "public/app.css",
+          "symbol": ":root"
+        }
+      ],
+      "behavior": "The client uses English when the browser's language (or a stored `lang`) starts with `en`, and Icelandic otherwise; every string is in `public/i18n.js`. It declares color-scheme light and has no dark styles.",
+      "outcome": "Icelandic and English speakers in a family each read it in their language.",
+      "constraints": [
+        "No language switch on screen yet (the planned header adds one).",
+        "No dark mode ([light-only](.#decisions/light-only))."
+      ],
+      "implementation": [
+        {
+          "path": "public/app.js",
+          "symbol": "lang"
+        },
+        {
+          "path": "public/i18n.js",
+          "symbol": "STRINGS"
+        },
+        {
+          "path": "public/app.css",
+          "symbol": ":root"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": ".#capability",
+      "relationship": "The capabilities these features belong to."
+    },
+    {
+      "ref": ".#use-case",
+      "relationship": "The use cases that exercise them."
+    }
+  ]
+}

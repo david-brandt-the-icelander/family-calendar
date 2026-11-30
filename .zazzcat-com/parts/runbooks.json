@@ -1,0 +1,58 @@
+{
+  "kind": "runbooks",
+  "title": "Family calendar runbooks",
+  "description": "Getting a working copy tested, and deploying.",
+  "entities": [
+    {
+      "id": "run-the-tests",
+      "title": "Run the tests",
+      "summary": "Everything the tests need, locally: unit tests, the vendored-library check, the API against wrangler dev, the client in Chromium.",
+      "purpose": "setup",
+      "when": "Before every pull request, and after cloning.",
+      "steps": [
+        "npm install (npm ci in a pipeline)",
+        "npx playwright install chromium, once",
+        "Make sure nothing is left listening on :8801 from an earlier run ([ci-test-leaves-wrangler](.#backlog/ci-test-leaves-wrangler))",
+        "scripts/ci-test.sh"
+      ],
+      "verify": "The unit tests and test/itest.sh end with \"0 failed\" and Playwright reports every test passed.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "scripts/ci-test.sh",
+          "symbol": "ci-test.sh"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Tests"
+        }
+      ]
+    },
+    {
+      "id": "deploy",
+      "title": "Deploy",
+      "summary": "Apply the migrations and deploy the Worker, after the login service and friends-and-family. Only when the owner asks.",
+      "purpose": "deploy",
+      "when": "When the owner asks; nothing deploys on merge.",
+      "steps": [
+        "icelander.net's accounts Worker has the /apps/z-calendar/auth/callback in the calendar entry of APPS",
+        "The friends-and-family Worker, with its Internal entrypoint, is deployed (or FAF is taken out of wrangler.jsonc)",
+        "npx wrangler d1 migrations apply family-calendar --remote",
+        "npx wrangler deploy"
+      ],
+      "verify": "https://icelander.net/apps/z-calendar/health answers { ok: true } and signing in lands in the household.",
+      "details": "Rollback is redeploying the previous commit. The zizd pipeline's deploy step does the last two steps from the build's artifacts ([pipeline](.#pipeline/zizd-default)).",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "Deploying"
+        },
+        {
+          "path": ".zazzle/zizd/deploy/run.sh",
+          "symbol": "run.sh"
+        }
+      ]
+    }
+  ]
+}

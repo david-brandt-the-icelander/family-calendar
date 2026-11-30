@@ -1,0 +1,274 @@
+{
+  "kind": "capability",
+  "title": "Family calendar capabilities",
+  "description": "What the calendar Worker can do, and who may ask for each.",
+  "sources": [
+    {
+      "path": "src/index.js",
+      "symbol": "route"
+    }
+  ],
+  "evidenceStatus": "source-verified",
+  "entities": [
+    {
+      "id": "households",
+      "name": "Households and membership",
+      "description": "Who belongs to which household, and how somebody gets in or out.",
+      "sources": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "createHouseholdFor"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "renameHousehold"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "createInvite"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "listInvites"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "revokeInvite"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "acceptInvite"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "removeMember"
+        }
+      ],
+      "responsibility": "Makes a household for everyone on their first visit, lets admins name it and invite people with single-use links, and lets people leave or be removed.",
+      "operations": [
+        {
+          "path": "src/index.js",
+          "symbol": "route"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "createHouseholdFor"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "renameHousehold"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "createInvite"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "listInvites"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "revokeInvite"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "acceptInvite"
+        },
+        {
+          "path": "src/households.js",
+          "symbol": "removeMember"
+        }
+      ],
+      "access": [
+        "Any member reads the household and its members.",
+        "Only an admin renames it, and lists, creates or revokes invites.",
+        "Anyone holding an unexpired invite link joins, once.",
+        "An admin removes anybody but the last admin; anybody leaves."
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "Operations: [me](.#operation/me), [get-household](.#operation/get-household), [rename-household](.#operation/rename-household), [list-invites](.#operation/list-invites), [create-invite](.#operation/create-invite), [revoke-invite](.#operation/revoke-invite), [join](.#operation/join), [remove-member](.#operation/remove-member)."
+    },
+    {
+      "id": "schedules",
+      "name": "People and schedules",
+      "description": "The household's people, their weekly schedules and the agenda made from them.",
+      "sources": [
+        {
+          "path": "src/schedules.js",
+          "symbol": "listPeople"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "addPerson"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "removePerson"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "listSchedules"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "createSchedule"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "updateSchedule"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "deleteSchedule"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "putRules"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "listExceptions"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "addException"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "deleteException"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "agenda"
+        }
+      ],
+      "responsibility": "Keeps dependants, schedules, weekly rules and exceptions inside one household, and expands them into dated occurrences for any range up to 62 days.",
+      "operations": [
+        {
+          "path": "src/schedules.js",
+          "symbol": "listPeople"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "addPerson"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "removePerson"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "listSchedules"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "createSchedule"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "updateSchedule"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "deleteSchedule"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "putRules"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "listExceptions"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "addException"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "deleteException"
+        },
+        {
+          "path": "src/schedules.js",
+          "symbol": "agenda"
+        }
+      ],
+      "access": [
+        "Any member reads everything in their household: there is nothing hidden.",
+        "A member changes their own schedules and dependants' (`mayEdit`); an admin changes anyone's.",
+        "Any member adds or removes a dependant.",
+        "Nothing in another household is reachable: every statement carries household_id."
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "Operations: [list-people](.#operation/list-people), [add-person](.#operation/add-person), [remove-person](.#operation/remove-person), [agenda](.#operation/agenda), [list-schedules](.#operation/list-schedules), [create-schedule](.#operation/create-schedule), [update-schedule](.#operation/update-schedule), [delete-schedule](.#operation/delete-schedule), [put-rules](.#operation/put-rules), [list-exceptions](.#operation/list-exceptions), [add-exception](.#operation/add-exception), [delete-exception](.#operation/delete-exception)."
+    },
+    {
+      "id": "family-dates",
+      "name": "Family dates",
+      "description": "Birthdays and other dates from friends-and-family, per viewer.",
+      "sources": [
+        {
+          "path": "src/family.js",
+          "symbol": "familyDates"
+        }
+      ],
+      "responsibility": "Asks friends-and-family for the dates the viewer may see, cleans them and filters them by circle, and carries on without them if friends-and-family fails.",
+      "operations": [
+        {
+          "path": "src/family.js",
+          "symbol": "familyDates"
+        }
+      ],
+      "access": [
+        "Any signed-in person, for themselves; friends-and-family decides what each viewer sees."
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "Operation: [family-dates](.#operation/family-dates)."
+    },
+    {
+      "id": "preferences",
+      "name": "Preferences",
+      "description": "A person's own settings, kept across devices.",
+      "sources": [
+        {
+          "path": "src/prefs.js",
+          "symbol": "getPrefs"
+        },
+        {
+          "path": "src/prefs.js",
+          "symbol": "putPrefs"
+        }
+      ],
+      "responsibility": "Keeps each signed-in person's Upcoming range and family-date filters, by user id.",
+      "operations": [
+        {
+          "path": "src/prefs.js",
+          "symbol": "getPrefs"
+        },
+        {
+          "path": "src/prefs.js",
+          "symbol": "putPrefs"
+        }
+      ],
+      "access": [
+        "Each signed-in person reads and changes only their own."
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "Operations: [get-prefs](.#operation/get-prefs), [put-prefs](.#operation/put-prefs)."
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": ".#operation",
+      "relationship": "The operations through which each capability is reached."
+    },
+    {
+      "ref": ".#feature",
+      "relationship": "The behavior these capabilities offer."
+    }
+  ]
+}

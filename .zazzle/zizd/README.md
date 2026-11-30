@@ -8,8 +8,8 @@ the copy below is what goes there.
 
 | Step | Phase | Image | What it does | Leaves in `/zazzle/output` |
 |---|---|---|---|---|
-| `check` | build | `python:3.13.9-slim`, jsonschema 4.26.0 | validates the zspace `.zazzcat-com/zspace.json` with `Meta/Agents/Zspace/check.py` (the CI `diagrams` job) | nothing |
-| `test` | build | `mcr.microsoft.com/playwright:v1.65.0-noble` | `npm ci`, then `scripts/ci-test.sh`: unit tests, the vendored-library check, the API against `wrangler dev` with the friends-and-family stand-in, the client in Chromium (the CI `test` job) | nothing |
+| `check` | build | `python:3.13.9-slim`, jsonschema 4.26.0 | validates the zspace `.zazzcat-com/zspace.json` with `Meta/Agents/Zspace/check.py` | nothing |
+| `test` | build | `mcr.microsoft.com/playwright:v1.65.0-noble` | `npm ci`, then `scripts/ci-test.sh`: unit tests, the vendored-library check, the API against `wrangler dev` with the friends-and-family stand-in, the client in Chromium | nothing |
 | `build` | build | `node:22.21.1-bookworm-slim`, wrangler 4.162.0 (`package-lock.json`) | `wrangler deploy --dry-run --outdir`: the bundled Worker | `dist/index.js`, `public/`, `migrations/`, `wrangler.jsonc`, `BUILD` (the commit) |
 | `deploy` | deploy (`deploys: true`) | `node:22.21.1-bookworm-slim`, wrangler 4.162.0 | from `/zazzle/input/artifacts/build/` only: `wrangler d1 migrations apply family-calendar --remote`, then `wrangler deploy dist/index.js --no-bundle`. Never rebuilds. | nothing |
 
@@ -68,5 +68,5 @@ next one's `/zazzle/input/artifacts/STEP/`, and the deploy step only without cre
 
 ## What goes at cutover
 
-Not yet removed: `.github/workflows/ci.yml` (its `diagrams` and `test` jobs are the `check` and `test` steps). There
-is no legacy runner for this repository in `continuous_integration_and_delivery`.
+Nothing: the GitHub Actions workflow these steps replaced is already gone (commit 64beefb), and there is no legacy
+runner for this repository in `continuous_integration_and_delivery`.
