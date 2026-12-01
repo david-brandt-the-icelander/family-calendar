@@ -2,7 +2,7 @@
 
 The family calendar is one Cloudflare Worker (`src/`) with a D1 database (`migrations/`) and a static client (`public/`), served at **icelander.net/apps/z-calendar** (its old addresses, icelander.net/calendar and icelander.net/apps/calendar, answer a 301 there). Households, the people in them and their weekly schedules live here. Family dates (birthdays, anniversaries, death dates, events, pets) do not: they are friends-and-family's, asked for through the `FAF` service binding (`src/family.js`) and never stored here. Who a person is, and how they sign in, does not: that is icelander.net's login service (Google and the others), reached through the vendored `vendor/icelander-auth` and a service binding. Nothing in this repository talks to Google.
 
-Run the tests with `scripts/ci-test.sh` (unit tests, the vendored-library check, a fresh local D1 and `wrangler dev` on :8801 with the library's stand-in sign-in, then the API in `test/itest.sh` and the client in a browser in `test/ui/`, Playwright; run `npx playwright install chromium` once). A change to `public/` needs a browser test that would fail without it: the API tests never draw a page.
+Run the tests with `scripts/ci-test.sh` (unit tests, the vendored-library check, a fresh local D1 and `wrangler dev` on :8801 with the library's stand-in sign-in and a stand-in login service for tenants (`test/accounts-mock/`), then the API in `test/itest.sh` (once with `MEMBERSHIP` "tables", once "tenants", and the move between them in `test/itest-move.sh`) and the client in a browser in `test/ui/`, Playwright; run `npx playwright install chromium` once). A change to `public/` needs a browser test that would fail without it: the API tests never draw a page.
 
 ## Rules
 

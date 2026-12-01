@@ -115,3 +115,27 @@ Deploy order (nothing is deployed by merging):
 
 Rollback: redeploy the previous commit (`/apps/calendar` and `/calendar` served, no redirects); the new table is unused by
 it and harmless.
+
+## Households as tenants (2026-12-01)
+
+Each household is a login-service tenant of kind `household` (decision `households-as-tenants` in
+`.zazzcat-com/parts/decisions.json`; `src/tenants.js`). The calendar's admin is the tenant's admin, its member the tenant's
+member, and the household's creator its owner (a tenant keeps one). Dependants, the people without a sign-in, stay the
+calendar's own (`people`), attached to the household and so to its tenant. `MEMBERSHIP` in `wrangler.jsonc` says where
+membership is read from: `"tables"` (the calendar's own `members`) or `"tenants"`. The calendar's tables are written in
+both modes and are not dropped until the move is verified (backlog `drop-member-tables`). If the login service cannot
+answer in `"tenants"` mode, the API answers 503: membership fails closed.
+
+The move needs the login service first: the `calendar` entry of `APPS` with `"tenants": true, "householdTenants": true`,
+and its Internal `ensureHouseholdTenant`, `setHouseholdMember` and `removeHouseholdMember` (zeedentity). Then:
+
+1. `npx wrangler d1 migrations apply family-calendar --remote` (adds `households.tenant_id`), and `npx wrangler deploy`
+   with `MEMBERSHIP` `"tables"`.
+2. Make a token, keep it in a file, never print it: `openssl rand -hex 32 > <file>`, then
+   `npx wrangler secret put MIGRATION_TOKEN < <file>`.
+3. `MIGRATION_TOKEN_FILE=<file> scripts/migrate-households-to-tenants.sh https://icelander.net/apps/z-calendar`. It
+   prints every household, its tenant, its owner and members by id. Safe to run again.
+4. Set `MEMBERSHIP` to `"tenants"`, deploy, and run step 3 once more (it catches anyone who joined in between).
+5. Check sign-in and that each household still sees its calendar; then `npx wrangler secret delete MIGRATION_TOKEN`.
+
+Rollback: `MEMBERSHIP` back to `"tables"` and deploy. Nothing is lost: the calendar's own tables were kept up to date.

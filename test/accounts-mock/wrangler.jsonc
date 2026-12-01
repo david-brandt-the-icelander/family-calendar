@@ -1,0 +1,12 @@
+// A made-up login service for the tests: only the tenant calls the calendar makes (src/tenants.js). scripts/ci-test.sh
+// runs it beside the calendar in one `wrangler dev`, so the calendar's ACCOUNTS binding reaches it. Never deployed.
+// Sign-in itself stays the library's stand-in (/auth/dev), which never calls ACCOUNTS.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "accounts",
+  "main": "index.js",
+  "compatibility_date": "2026-09-22",
+  "workers_dev": false,
+  // Its own local D1, so tenants outlive a restart of `wrangler dev` (the move is tested across one).
+  "d1_databases": [{ "binding": "DB", "database_name": "accounts-mock", "database_id": "00000000-0000-0000-0000-000000000000" }]
+}
