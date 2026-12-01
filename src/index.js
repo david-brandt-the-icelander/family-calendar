@@ -15,7 +15,7 @@ import {
 import * as S from './schedules.js';
 import { familyDates } from './family.js';
 import { getPrefs, putPrefs } from './prefs.js';
-import { tenantMode, backfill, isTenantFailure } from './tenants.js';
+import { isTenantFailure } from './tenants.js';
 
 /** The calendar's home (the owner's decision of 2026-11-22), and the two addresses it had before. */
 // Not exported: a Worker module may export only handlers and classes, and a string stops it starting.
@@ -80,15 +80,6 @@ async function route(request, env, url) {
     return Response.redirect(`${url.origin}${BASE}/`, 302);
   }
 
-  // The move to tenants (scripts/migrate-households-to-tenants.sh): only with the MIGRATION_TOKEN secret, which
-  // exists only while the move is under way. Idempotent; reports ids only.
-  if (rest === '/migrate/tenants' && request.method === 'POST') {
-    const want = env.MIGRATION_TOKEN;
-    const got = (request.headers.get('authorization') ?? '').replace(/^Bearer /, '');
-    if (!want || want.length < 32 || !(await sameSecret(got, want))) return fail('forbidden', 403, 'no');
-    return json({ households: await backfill(env, 'calendar-migration') });
-  }
-
   if (!rest.startsWith('/api/')) return assets(request, env, url, rest);
 
   // -------------------------------------------------------------------- api
@@ -98,13 +89,6 @@ async function route(request, env, url) {
 
   let households = await myHouseholds(env, user.id);
   if (!households.length) households = [await createHouseholdFor(env, user)];
-  // The login service says who is in a household; keep the calendar's own table (names, and the way back) in step.
-  if (tenantMode(env)) {
-    await env.DB.batch(households.map((h) => env.DB
-      .prepare(`INSERT INTO members (household_id, user_id, name, picture, email, role) VALUES (?,?,?,?,?,?)
-                ON CONFLICT(household_id, user_id) DO UPDATE SET role = excluded.role`)
-      .bind(h.id, user.id, user.name || user.email || 'Someone', user.picture ?? null, user.email ?? null, h.role)));
-  }
 
   const seg = rest.split('/').slice(2);
   const method = request.method;
@@ -178,11 +162,3 @@ function assets(request, env, url, rest) {
   return env.ASSETS.fetch(new Request(to, request));
 }
 
-/** Compare two secrets without leaking where they differ. */
-async function sameSecret(a, b) {
-  const enc = new TextEncoder();
-  const [x, y] = await Promise.all([a, b].map((v) => crypto.subtle.digest('SHA-256', enc.encode(v))));
-  const u = new Uint8Array(x), v = new Uint8Array(y);
-  let d = 0; for (let i = 0; i < u.length; i++) d |= u[i] ^ v[i];
-  return d === 0;
-}

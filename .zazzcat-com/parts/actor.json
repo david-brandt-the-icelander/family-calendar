@@ -89,7 +89,7 @@
         "To see the [family dates](.#feature/family-dates) friends-and-family lets them see, in the week and [coming up](.#feature/upcoming).",
         "To [leave a household](.#operation/remove-member)."
       ],
-      "details": "`members` (`migrations/0001_init.sql`) holds one row per signed-in person per household. `route` (`src/index.js`) asks the login service for the user, makes a household for anyone who has none, and scopes every call to one of theirs; `mayEdit` (`src/schedules.js`) lets a member change their own schedules and those of dependants. Dependants (`people`) have no sign-in and never use the calendar themselves: they are data, not actors.",
+      "details": "Who is in a household, and as what, is its login-service tenant (`src/tenants.js`, decision [households-as-tenants](.#decisions/households-as-tenants)); the calendar keeps only each person's name and picture (`profiles`, `migrations/0004_drop_members.sql`). `route` (`src/index.js`) asks the login service for the user, makes a household for anyone who has none, and scopes every call to one of theirs; `mayEdit` (`src/schedules.js`) lets a member change their own schedules and those of dependants. Dependants (`people`) have no sign-in and never use the calendar themselves: they are data, not actors.",
       "reach": [
         "A browser, a phone or a computer, at icelander.net/apps/z-calendar (the old addresses redirect there)."
       ],
