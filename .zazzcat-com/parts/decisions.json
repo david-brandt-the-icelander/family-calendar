@@ -310,6 +310,33 @@
           "symbol": "route"
         }
       ]
+    },
+    {
+      "id": "households-as-tenants",
+      "title": "A household's members are its login-service tenant",
+      "summary": "Each household has a tenant of kind household; who is in it, and as what, is read from the login service. Dependants stay the calendar's own.",
+      "status": "accepted",
+      "context": "The login service keeps tenants (zeedentity docs/tenants.md). The calendar kept its own households and members (admin or member) and invited by link.",
+      "decision": "Each household gets a household tenant (households.tenant_id, t- and the first 12 hex digits of the household id). Calendar admin maps to tenant admin and member to member; the household's creator (or, failing that, its first admin) is the tenant's owner, because a tenant must keep one. The calendar treats owner and admin alike and lets no guest in. With MEMBERSHIP \"tenants\" it reads membership from the TenantDirectory and changes it through the login service's household operations; the calendar's own members table is still written, as a cache of names and pictures and as the way back to MEMBERSHIP \"tables\". Dependants (people without a sign-in: children, grandparents) stay calendar-only rows in people, attached by household_id to the household and so to its tenant; they are not login-service members, since the login service holds only people who sign in.",
+      "rationale": "The owner's decision of 2026-12-01 on calendar-households-to-tenants: one place says who is in a household, and the identity app's tenant self-service manages it. A dependant has no identity to hold, and a tenant handle without a person behind it would be a fake member.",
+      "decidedBy": "The owner",
+      "decidedOn": "2026-12-01",
+      "origin": {
+        "kind": "conversation",
+        "by": "The owner",
+        "date": "2026-12-01"
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "src/tenants.js",
+          "symbol": "backfill"
+        },
+        {
+          "path": "migrations/0003_household_tenants.sql"
+        }
+      ],
+      "details": "The move is scripts/migrate-households-to-tenants.sh, which calls the Worker's /migrate/tenants (only with the MIGRATION_TOKEN secret, which exists only during the move). It is idempotent and never removes anyone. A household's owner cannot be removed in the calendar (the login service keeps one owner); a household dropped when its only member joins another keeps an empty-of-data tenant, which the calendar ignores. The old tables are kept until the move is verified."
     }
   ]
 }

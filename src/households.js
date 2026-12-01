@@ -2,6 +2,7 @@
 // somebody the first time they open the calendar, and anybody else gets in by an invite link.
 
 import { json, fail, uuid, randomToken } from './lib.js';
+import { tenantMode, ensureTenant, setMember, removeTenantMember, householdsFromTenants, membersFromTenant } from './tenants.js';
 
 const INVITE_DAYS = 7;
 export const INVITE_RE = /^[A-Za-z0-9_-]{16,64}$/;
@@ -15,6 +16,7 @@ export async function touchMember(env, user) {
 }
 
 export async function myHouseholds(env, userId) {
+  if (tenantMode(env)) return householdsFromTenants(env, userId);
   // created_at has whole seconds; rowid keeps two made in the same second in the order they were made.
   const rows = await env.DB
     .prepare(
@@ -35,16 +37,19 @@ export async function createHouseholdFor(env, user) {
       .prepare(`INSERT INTO members (household_id, user_id, name, picture, email, role) VALUES (?,?,?,?,?,'admin')`)
       .bind(id, user.id, name, user.picture ?? null, user.email ?? null),
   ]);
+  if (tenantMode(env)) await ensureTenant(env, { id, name, tenant_id: null }, user.id, user.id);
   return { id, name, role: 'admin' };
 }
 
-export function membership(env, householdId, userId) {
+export async function membership(env, householdId, userId) {
+  if (tenantMode(env)) return (await membersFromTenant(env, householdId)).find((m) => m.id === userId) ?? null;
   return env.DB
     .prepare('SELECT role FROM members WHERE household_id = ? AND user_id = ?')
     .bind(householdId, userId).first();
 }
 
 export async function members(env, householdId) {
+  if (tenantMode(env)) return membersFromTenant(env, householdId);
   const rows = await env.DB
     .prepare('SELECT user_id AS id, name, picture, role FROM members WHERE household_id = ? ORDER BY name')
     .bind(householdId).all();
@@ -89,7 +94,7 @@ export async function revokeInvite(env, householdId, token) {
  */
 export async function acceptInvite(env, user, token) {
   const inv = await env.DB
-    .prepare(`DELETE FROM invites WHERE token = ? AND expires_at > datetime('now') RETURNING household_id`)
+    .prepare(`DELETE FROM invites WHERE token = ? AND expires_at > datetime('now') RETURNING household_id, created_by`)
     .bind(token).first();
   if (!inv) return null;
   await env.DB
@@ -97,6 +102,13 @@ export async function acceptInvite(env, user, token) {
               ON CONFLICT(household_id, user_id) DO NOTHING`)
     .bind(inv.household_id, user.id, user.name || user.email || 'Someone', user.picture ?? null, user.email ?? null)
     .run();
+  if (tenantMode(env)) {
+    const h = await env.DB.prepare('SELECT id, name, tenant_id, created_by FROM households WHERE id = ?').bind(inv.household_id).first();
+    const t = await ensureTenant(env, h, h.created_by, user.id);
+    // Never lowers anyone: someone already in the tenant keeps their role.
+    const already = (await membersFromTenant(env, h.id)).some((m) => m.id === user.id);
+    if (!already) await setMember(env, t.id, user.id, 'member', inv.created_by ?? user.id);
+  }
   await dropEmptyOwnHouseholds(env, user.id, inv.household_id);
   return inv.household_id;
 }
@@ -131,9 +143,16 @@ export async function removeMember(env, actor, role, householdId, userId) {
   const target = await membership(env, householdId, userId);
   if (!target) return fail('not_found', 404, 'not in this household');
   if (target.role === 'admin') {
-    const admins = await env.DB
-      .prepare(`SELECT COUNT(*) AS n FROM members WHERE household_id = ? AND role = 'admin'`).bind(householdId).first();
-    if (admins.n <= 1) return fail('last_admin', 409, 'a household needs an admin');
+    const n = tenantMode(env)
+      ? (await members(env, householdId)).filter((m) => m.role === 'admin').length
+      : (await env.DB.prepare(`SELECT COUNT(*) AS n FROM members WHERE household_id = ? AND role = 'admin'`).bind(householdId).first()).n;
+    if (n <= 1) return fail('last_admin', 409, 'a household needs an admin');
+  }
+  if (tenantMode(env)) {
+    const h = await env.DB.prepare('SELECT tenant_id FROM households WHERE id = ?').bind(householdId).first();
+    // The login service refuses to remove a tenant's owner: the household's owner stays (they hand it over there).
+    const r = await removeTenantMember(env, h.tenant_id, userId, actor.id).catch((e) => ({ refused: String(e.message) }));
+    if (r?.refused) return fail('owner_stays', 409, 'the household\'s owner cannot be removed here');
   }
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM schedules WHERE household_id = ? AND owner_kind = 'user' AND owner_id = ?`).bind(householdId, userId),

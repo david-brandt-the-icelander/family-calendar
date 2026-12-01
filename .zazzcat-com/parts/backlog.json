@@ -189,6 +189,19 @@
           "symbol": "plus"
         }
       ]
+    },
+    {
+      "id": "drop-member-tables",
+      "title": "Drop the calendar's own membership once tenants are verified",
+      "type": "chore",
+      "status": "proposed",
+      "summary": "After MEMBERSHIP \"tenants\" has run in production for a while: stop treating members as anything but a name cache, drop the MEMBERSHIP switch and the /migrate/tenants route.",
+      "origin": {
+        "kind": "conversation",
+        "by": "The owner",
+        "date": "2026-12-01"
+      },
+      "evidenceStatus": "proposed"
     }
   ]
 }
