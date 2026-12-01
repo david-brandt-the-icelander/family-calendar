@@ -1,17 +1,13 @@
-// Households as login-service tenants (decision households-as-tenants).
+// Households are login-service tenants (decision households-as-tenants).
 //
 // Each household has a tenant of kind "household" (households.tenant_id). Who is in it, and as what, is the login
-// service's: the calendar asks its TenantDirectory (tenant, tenantsOf) and changes it through the Internal operations
-// the calendar's APPS entry allows ("householdTenants": ensureHouseholdTenant, setHouseholdMember,
-// removeHouseholdMember). Roles: the tenant's owner and admins are the calendar's admins, its members the calendar's
-// members; a guest is not let in.
-//
-// MEMBERSHIP chooses where membership is read from: "tables" (the calendar's own `members`, as before; the default)
-// or "tenants". The calendar's own tables are still written in both modes, so going back to "tables" loses nothing.
-// The tests bind a stand-in directory as TENANTS (test/accounts-mock/); in production it is ACCOUNTS.
+// service's: the calendar asks its TenantDirectory (tenant, tenantsOf) and changes it through the household operations
+// its APPS entry allows ("householdTenants": ensureHouseholdTenant, setHouseholdMember, removeHouseholdMember). Roles:
+// the tenant's owner and admins are the calendar's admins, its members the calendar's members; a guest is not let in.
+// The calendar keeps only the name and picture it last saw of each person (profiles).
+// The tests bind a stand-in login service (test/accounts-mock/).
 
-export const tenantMode = (env) => env.MEMBERSHIP === 'tenants';
-export const directory = (env) => env.TENANTS ?? env.ACCOUNTS;
+export const directory = (env) => env.ACCOUNTS;
 
 /** t- and the first 12 hex digits of the household's uuid: the id format the login service takes. */
 export const tenantIdFor = (householdId) => `t-${householdId.replace(/-/g, '').slice(0, 12).toLowerCase()}`;
@@ -64,37 +60,12 @@ export async function membersFromTenant(env, householdId) {
   if (!h?.tenant_id) return [];
   const t = await call(env, 'tenant', h.tenant_id);
   if (!t || t.tenant?.status !== 'active') return [];
-  const seen = new Map(((await env.DB
-    .prepare('SELECT user_id, name, picture FROM members WHERE household_id = ?').bind(householdId).all()).results ?? [])
-    .map((m) => [m.user_id, m]));
+  const ids = t.members.map((m) => m.user);
+  const seen = new Map(ids.length ? ((await env.DB
+    .prepare(`SELECT user_id, name, picture FROM profiles WHERE user_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results ?? [])
+    .map((m) => [m.user_id, m]) : []);
   return t.members
     .map((m) => ({ id: m.user, role: calendarRole(m.role), name: seen.get(m.user)?.name ?? 'Someone', picture: seen.get(m.user)?.picture ?? null }))
     .filter((m) => m.role)
     .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/**
- * The move: every household gets its tenant, its creator (or, failing that, its first admin) the owner, every other
- * member at their calendar role. Safe to run again: each step is idempotent, and a run only adds or corrects, never
- * removes. Returns what it did, by id only.
- */
-export async function backfill(env, by) {
-  const households = (await env.DB.prepare('SELECT id, name, created_by, tenant_id FROM households ORDER BY created_at, rowid').all()).results ?? [];
-  const report = [];
-  for (const h of households) {
-    const ms = (await env.DB
-      .prepare('SELECT user_id, role FROM members WHERE household_id = ? ORDER BY joined_at, rowid').bind(h.id).all()).results ?? [];
-    if (!ms.length) { report.push({ household: h.id, skipped: 'no members' }); continue; }
-    const owner = ms.find((m) => m.user_id === h.created_by && m.role === 'admin')?.user_id
-      ?? ms.find((m) => m.role === 'admin')?.user_id ?? ms[0].user_id;
-    const t = await ensureTenant(env, h, owner, by);
-    const set = [];
-    for (const m of ms) {
-      if (m.user_id === owner) continue;
-      await setMember(env, t.id, m.user_id, m.role === 'admin' ? 'admin' : 'member', by);
-      set.push({ user: m.user_id, role: m.role });
-    }
-    report.push({ household: h.id, tenant: t.id, created: t.created, owner, members: set });
-  }
-  return report;
 }
