@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The family calendar's Worker (wrangler.jsonc): secrets (zeecrets bundle family-calendar)",
+  "type": "object",
+  "properties": {},
+  "required": [],
+  "additionalProperties": false
+}

@@ -15,6 +15,9 @@ node test/vendored.mjs
 npx wrangler --version
 npx wrangler deploy --dry-run -c wrangler.jsonc --outdir "$out/dist"
 cp -R public migrations wrangler.jsonc "$out/"
+# The names the deploy step takes from zeeconfig and zeecrets (.zazzle/zizd/zeeconfig, zeecrets).
+cp .zazzle/zizd/zeeconfig/schema.json "$out/zeeconfig.schema.json"
+cp .zazzle/zizd/zeecrets/schema.json "$out/zeecrets.schema.json"
 git rev-parse HEAD > "$out/BUILD"
 ls -R "$out"
 echo "family-calendar built"

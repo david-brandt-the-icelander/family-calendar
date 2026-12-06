@@ -1,0 +1,7 @@
+{
+  "bundle": "family-calendar",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

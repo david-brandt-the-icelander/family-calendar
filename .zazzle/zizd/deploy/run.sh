@@ -4,6 +4,11 @@
 #
 # DEPLOY_DRY_RUN=1, for trying the step by hand only (no pipeline names it): no credentials needed, no migrations
 # applied (they are listed), and `wrangler deploy --dry-run` instead of the deploy.
+#
+# Configuration and secrets: zizd's `config` step fetches and validates the zeeconfig bucket `family-calendar` and the zeecrets
+# bundle `family-calendar` (tenant t-icelander; .zazzle/zizd/zeeconfig, zeecrets) when the pipeline's deploy step names those
+# folders. zee-deploy.mjs hands the rendered vars ($ZAZZLE_INPUT/zeeconfig/vars.json) to wrangler as --var over the baked
+# ones (the bootstrap) and the bundle's secrets with the version (--secrets-file). Without them the baked vars are deployed.
 set -eu
 export HOME=/tmp npm_config_cache=/tmp/.npm CI=1 WRANGLER_SEND_METRICS=false
 art=${ZAZZLE_ARTIFACTS:-/zazzle/input/artifacts}/build
@@ -12,7 +17,7 @@ halted() { if [ -n "${ZAZZLE_HALT_FILE:-}" ] && [ -f "$ZAZZLE_HALT_FILE" ]; then
 if [ -z "$dry" ]; then
   [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ] || { echo "refusing: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are needed" >&2; exit 1; }
 fi
-for f in dist/index.js wrangler.jsonc migrations public; do
+for f in dist/index.js wrangler.jsonc migrations public zeeconfig.schema.json zeecrets.schema.json; do
   [ -e "$art/$f" ] || { echo "refusing: the build step's artifacts have no $f ($art)" >&2; exit 1; }
 done
 rm -rf /tmp/deploy && cp -R "$art" /tmp/deploy
@@ -27,8 +32,8 @@ else
 fi
 halted "the deploy"
 if [ -n "$dry" ]; then
-  wrangler deploy dist/index.js --no-bundle -c wrangler.jsonc --dry-run
+  node /zee-deploy.mjs . -- wrangler deploy dist/index.js --no-bundle -c wrangler.jsonc --dry-run
 else
-  wrangler deploy dist/index.js --no-bundle -c wrangler.jsonc
+  node /zee-deploy.mjs . -- wrangler deploy dist/index.js --no-bundle -c wrangler.jsonc
 fi
 echo "family-calendar deployed${dry:+ (dry run)}"

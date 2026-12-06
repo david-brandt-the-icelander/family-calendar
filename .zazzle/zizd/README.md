@@ -70,3 +70,13 @@ next one's `/zazzle/input/artifacts/STEP/`, and the deploy step only without cre
 
 Nothing: the GitHub Actions workflow these steps replaced is already gone (commit 64beefb), and there is no legacy
 runner for this repository in `continuous_integration_and_delivery`.
+
+## Configuration and secrets
+
+Configuration is the zeeconfig bucket `family-calendar` and secrets the zeecrets bundle `family-calendar` (none today),
+tenant `t-icelander` (icelander.net `docs/zeeconfig.md`), registered in `zeeconfig/` and `zeecrets/` here; both map the
+base pipeline to `production`. The build copies the two schemas into its artifacts, and the deploy step runs wrangler
+through `deploy/zee-deploy.mjs`, which passes the rendered vars (`$ZAZZLE_INPUT/zeeconfig/vars.json`) as `--var` over the
+baked ones and the bundle's secrets with the version (`--secrets-file`), names only in the log. For this the pipeline
+file's deploy step names the folders: `"zeeconfig": ".zazzle/zizd/zeeconfig", "zeecrets": ".zazzle/zizd/zeecrets"`, and
+its `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` become `zeecrets:` references.
