@@ -1,6 +1,7 @@
 // The family calendar, at icelander.net/apps/z-calendar. Deploy from the repository root with
 //   npx wrangler deploy
-// No secrets belong in this file. Sign-in is the login service's (icelander.net/accounts): this app is registered there
+// No secrets belong in this file (they are in zeecrets, bundle family-calendar; none today). vars are the bootstrap of the
+// zeeconfig bucket family-calendar (tenant t-icelander, .zazzle/zizd/zeeconfig), which the zizd deploy passes over them. Sign-in is the login service's (icelander.net/accounts): this app is registered there
 // as "calendar" (its APPS, callback https://icelander.net/apps/z-calendar/auth/callback), and checks tokens against ACCOUNTS_JWKS.
 // The Worker keeps its name and its database: moving it changed only where it answers.
 {

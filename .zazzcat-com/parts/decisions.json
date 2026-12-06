@@ -337,6 +337,23 @@
         }
       ],
       "details": "The move ran in production on 2026-12-01 (one household, tenant t-ac95cf902367) and the owner checked it. On the owner's word the calendar's own members table was then dropped (migration 0004), with the MEMBERSHIP switch, the /migrate/tenants route and its script. A household's owner cannot be removed in the calendar (the login service keeps one owner); a household dropped when its only member joins another leaves a tenant the calendar ignores."
+    },
+    {
+      "id": "zeecrets-zeeconfig",
+      "title": "Secrets in zeecrets, configuration in zeeconfig",
+      "summary": "The Worker's configuration is the zeeconfig bucket family-calendar and its secrets the zeecrets bundle family-calendar, tenant t-icelander; what stays outside is listed here.",
+      "status": "proposed",
+      "context": "The owner's rule (2026-12-06): all secrets are stored in zeecrets and all configuration values in zeeconfig, associated with a tenant.",
+      "decision": "ACCOUNTS_JWKS is in the zeeconfig bucket family-calendar; the zeecrets bundle family-calendar is registered and empty. Kept outside, on purpose: the baked vars in wrangler.jsonc (the bootstrap the deploy overrides), the D1 database id, routes and service bindings (wrangler needs them to build), DEV_SIGN_IN in a git-ignored .dev.vars (local tests only), and the deployer's own CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, which the pipeline file names as zeecrets: references.",
+      "rationale": "One place per kind of value, read with the tenant key; the bootstrap keeps a deploy working if zeeconfig cannot be reached.",
+      "decidedBy": "agent, pending the owner's confirmation",
+      "decidedOn": "2026-12-06",
+      "origin": {
+        "kind": "conversation",
+        "by": "The owner",
+        "date": "2026-12-06"
+      },
+      "evidenceStatus": "documented"
     }
   ]
 }

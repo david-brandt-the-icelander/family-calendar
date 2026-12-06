@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The family calendar's Worker (wrangler.jsonc): configuration (zeeconfig bucket family-calendar)",
+  "type": "object",
+  "properties": {
+    "ACCOUNTS_JWKS": {
+      "type": "string",
+      "minLength": 2,
+      "description": "The login service public keys (icelander.net docs/accounts.md, Keys), a JWKS as JSON."
+    }
+  },
+  "required": [
+    "ACCOUNTS_JWKS"
+  ],
+  "additionalProperties": false
+}

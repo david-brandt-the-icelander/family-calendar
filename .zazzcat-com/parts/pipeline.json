@@ -13,13 +13,13 @@
         "test: npm ci, then scripts/ci-test.sh",
         "build: wrangler deploy --dry-run into dist/"
       ],
-      "blocks": "The deploy step, which applies the D1 migrations and deploys dist/index.js; it refuses without CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID or without the build's artifacts.",
+      "blocks": "The deploy step, which applies the D1 migrations and deploys dist/index.js; it refuses without CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID or without the build's artifacts. It deploys with the zeeconfig bucket family-calendar as vars and the zeecrets bundle family-calendar's secrets (zee-deploy.mjs), when the pipeline file's deploy step names .zazzle/zizd/zeeconfig and .zazzle/zizd/zeecrets.",
       "notChecked": [
         "That friends-and-family is deployed first",
         "The login service's APPS entry"
       ],
       "secrets": [
-        "CLOUDFLARE_API_TOKEN (deploy only)"
+        "CLOUDFLARE_API_TOKEN (deploy only; a zeecrets: reference in the pipeline file)"
       ],
       "details": "There is no GitHub Actions workflow any more; these steps replaced it.",
       "evidenceStatus": "documented",

@@ -7,11 +7,11 @@
       "title": "Login service public keys",
       "summary": "The JWKS the app checks sign-in tokens against. Public, the same line every icelander.net app carries.",
       "key": "ACCOUNTS_JWKS",
-      "type": "string ([vars] in wrangler.jsonc)",
+      "type": "string (zeeconfig bucket family-calendar, tenant t-icelander; [vars] in wrangler.jsonc is the bootstrap)",
       "sensitive": false,
       "scope": "per Worker",
       "takesEffect": "at deploy",
-      "details": "Without it, or without the ACCOUNTS binding, nobody can sign in (fail closed).",
+      "details": "Without it, or without the ACCOUNTS binding, nobody can sign in (fail closed). Its value lives in the zeeconfig bucket family-calendar (registered in .zazzle/zizd/zeeconfig/); the deploy passes it over the baked var.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -20,6 +20,9 @@
         {
           "path": "vendor/icelander-auth/index.js",
           "symbol": "createAuth"
+        },
+        {
+          "path": ".zazzle/zizd/zeeconfig/schema.json"
         }
       ]
     },
@@ -129,6 +132,29 @@
         },
         {
           "path": ".zazzle/zizd/README.md"
+        }
+      ]
+    },
+    {
+      "id": "zeeconfig-zeecrets",
+      "title": "Where configuration and secrets live",
+      "summary": "Configuration in the zeeconfig bucket family-calendar, secrets in the zeecrets bundle family-calendar, both for the tenant t-icelander; the Worker has no secrets today.",
+      "key": "zeeconfig bucket family-calendar / zeecrets bundle family-calendar",
+      "type": "zizd registration (.zazzle/zizd/zeeconfig/, .zazzle/zizd/zeecrets/)",
+      "sensitive": false,
+      "scope": "family-calendar Worker",
+      "takesEffect": "at deploy",
+      "details": "zizd's config step fetches and validates both for the pipeline's environment (the base pipeline is production); the deploy step passes the rendered vars as --var over the baked vars in wrangler.jsonc (the bootstrap) and the bundle's secrets with the version. The D1 database id, the routes and the service bindings stay in wrangler.jsonc: wrangler needs them to build. DEV_SIGN_IN is for local runs only (.dev.vars) and is in no schema.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/zeeconfig/manifest.json"
+        },
+        {
+          "path": ".zazzle/zizd/zeecrets/manifest.json"
+        },
+        {
+          "path": ".zazzle/zizd/deploy/zee-deploy.mjs"
         }
       ]
     }

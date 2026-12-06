@@ -49,6 +49,11 @@ npx wrangler d1 migrations apply family-calendar --remote
 npx wrangler deploy
 ```
 
+Configuration and secrets: the Worker's settings (`ACCOUNTS_JWKS`) live in the zeeconfig bucket `family-calendar` and
+its secrets (none today) in the zeecrets bundle `family-calendar`, tenant `t-icelander`; the zizd deploy passes them on,
+and the `vars` in `wrangler.jsonc` are only the bootstrap (`.zazzle/zizd/README.md`, "Configuration and secrets").
+Nothing secret belongs in this repository.
+
 The routes need nothing in DNS, and Google nothing new: its redirect URI is the login service's own. The `FAF`
 binding names the Worker `friends-and-family`, which must be deployed first (see the order below).
 
