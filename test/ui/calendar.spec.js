@@ -38,9 +38,9 @@ test('signed out: a sign-in button and nothing else', async ({ page }) => {
 test('a household: schedule, week, invite, a second person joins', async ({ page, browser }) => {
   await signIn(page, 'anna', 'Anna');
 
-  // Week: seven days, nobody's schedules yet.
+  // Week: seven days, nobody's schedules yet. (Not "Nothing scheduled": on a Monday the mock's birthday-today is on it.)
   await expect(page.locator('.day')).toHaveCount(7);
-  await expect(page.locator('.day').first()).toContainText('Nothing scheduled');
+  await expect(page.locator('.day').first().locator('.occ')).toHaveCount(0);
   await drawsProperly(page);
 
   // Schedules: add one, give it a Monday time, save.
